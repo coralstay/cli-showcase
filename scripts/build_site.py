@@ -212,8 +212,12 @@ def _run_build(parsed: argparse.Namespace, output_format: str) -> int:
     dataset = build_showcase_dataset(catalog, samples)
     serialized = json.dumps(dataset, ensure_ascii=False, indent=2) + "\n"
     data_path = docs_dir / "data.json"
+    data_script_path = docs_dir / "data.js"
+    safe_js_json = serialized.replace("</", "<\\/")
+    data_script_body = f'"use strict";\nwindow.CLI_SHOWCASE_DATA = {safe_js_json.rstrip()};\n'
     if not parsed.dry_run:
         _atomic_write_text(data_path, serialized)
+        _atomic_write_text(data_script_path, data_script_body)
     summary = {
         "dry_run": parsed.dry_run,
         "output_path": sanitize_public_text(str(data_path)),

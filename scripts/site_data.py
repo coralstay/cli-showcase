@@ -306,6 +306,11 @@ def verify_site_artifacts(
     raw_json_text = data_path.read_text(encoding="utf-8")
     if _HOME_PATH_PATTERN.search(raw_json_text):
         findings.append({"code": "LOCAL_HOME_PATH_LEAK", "path": str(data_path), "message": "Local home path (/Users/... or /home/...) leaked into docs/data.json"})
+    data_script_path = docs_dir / "data.js"
+    if not data_script_path.is_file():
+        findings.append({"code": "MISSING_DATA_JS", "path": str(data_script_path), "message": "docs/data.js is missing"})
+    elif _HOME_PATH_PATTERN.search(data_script_path.read_text(encoding="utf-8")):
+        findings.append({"code": "LOCAL_HOME_PATH_LEAK", "path": str(data_script_path), "message": "Local home path leaked into docs/data.js"})
     dataset = json.loads(raw_json_text)
     expected_total = len(catalog["commands"]) + len(catalog["oss_commands"]) + len(catalog["builtin_commands"])
     actual_total = int(dataset.get("counts", {}).get("total", -1))

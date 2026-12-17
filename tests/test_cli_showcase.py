@@ -138,6 +138,9 @@ class TestCliShowcaseContracts(unittest.TestCase):
         html_text = (REPO_ROOT / "docs" / "index.html").read_text(encoding="utf-8")
         for section_id in ('id="scenarios"', 'id="catalog"', 'id="pipe-matrix"', 'id="standards"', 'id="gif-lightbox"'):
             self.assertIn(section_id, html_text)
+        self.assertIn('<script src="data.js" defer></script>', html_text)
+        data_js = (REPO_ROOT / "docs" / "data.js").read_text(encoding="utf-8")
+        self.assertTrue(data_js.startswith('"use strict";\nwindow.CLI_SHOWCASE_DATA = '))
         dataset = json.loads((REPO_ROOT / "docs" / "data.json").read_text(encoding="utf-8"))
         self.assertEqual(len(dataset["scenarios"]), 6)
         self.assertGreaterEqual(len(dataset["pipe_matrix"]), 4)

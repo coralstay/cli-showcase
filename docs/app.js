@@ -277,22 +277,28 @@
     }
   }
 
+  function renderAll(dataset) {
+    state.dataset = dataset;
+    applyCounts(dataset);
+    renderScenarios(dataset.scenarios || []);
+    renderCatalogTable();
+    renderPipeMatrix(dataset.pipe_matrix || [], dataset.pipe_recipes || []);
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     bindControls();
-    fetch("data.json")
+    if (window.CLI_SHOWCASE_DATA && typeof window.CLI_SHOWCASE_DATA === "object") {
+      renderAll(window.CLI_SHOWCASE_DATA);
+      return;
+    }
+    fetch("./data.json")
       .then(function (response) {
         if (!response.ok) {
           throw new Error("HTTP " + response.status);
         }
         return response.json();
       })
-      .then(function (dataset) {
-        state.dataset = dataset;
-        applyCounts(dataset);
-        renderScenarios(dataset.scenarios || []);
-        renderCatalogTable();
-        renderPipeMatrix(dataset.pipe_matrix || [], dataset.pipe_recipes || []);
-      })
+      .then(renderAll)
       .catch(function (loadError) {
         const grid = document.getElementById("scenario-grid");
         if (grid) {
