@@ -653,6 +653,145 @@ pre {
   height: auto;
 }
 
+.dp-summary-wrap {
+  margin-bottom: 28px;
+}
+
+.dp-summary-table tbody tr {
+  cursor: pointer;
+}
+
+.dp-summary-table tbody tr.dp-row-total {
+  font-weight: 700;
+  background: var(--bg-alt);
+}
+
+.dp-sub-heading {
+  margin: 28px 0 8px;
+}
+
+.dp-sub-desc {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.heavy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.heavy-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--warn);
+  border-radius: 12px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.heavy-card h4 {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.4;
+}
+
+.heavy-card p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.heavy-guard {
+  font-size: 0.82rem;
+  color: var(--pass);
+}
+
+.chip-warn {
+  background: rgba(251, 191, 36, 0.14);
+  border-color: transparent;
+  color: var(--warn);
+}
+
+.dp-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.dp-sub-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dp-select-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.dp-select-label select {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.86rem;
+}
+
+.dp-pager-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.dp-pager-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dp-path-list {
+  display: grid;
+  gap: 10px;
+}
+
+.dp-path-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dp-path-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dp-path-desc {
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
 @media (max-width: 760px) {
   .scenario-grid {
     grid-template-columns: 1fr;

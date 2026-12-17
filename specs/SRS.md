@@ -40,6 +40,7 @@ updated_date: '2026-12-17'
 | `FR-005` | `P0` | `Ubiquitous` | `build_site.py`는 항상 수집된 실측 명령 출력과 경로 문자열에서 로컬 홈 디렉터리 경로(`/Users/<user>`)를 `~` 표기로 반드시 치환해야 한다. | `G-003` | `TEST-007` |
 | `FR-006` | `P1` | `Ubiquitous` | 정적 웹페이지(`docs/index.html`, `docs/app.js`)는 항상 6개 실전 시나리오 `GIF` 카드, 파이프 명령어 복사 기능, 3계층 76종 도구 검색·필터, 파이프 호환성 매트릭스를 반드시 렌더링해야 한다. | `G-002` | `TEST-008` |
 | `FR-007` | `P0` | `Unwanted-Behavior` | 만약 하류 표준 출력 파이프가 닫히면, `build_site.py`는 표준 오류에 트레이스백을 남기지 않고 종료 코드 `141`로 반드시 종료해야 한다. | `G-003` | `TEST-009` |
+| `FR-008` | `P1` | `Ubiquitous` | `pipe_dp.py`는 항상 4단계 시맨틱 타입 DAG에서 3비트 계층 조합(`self`, `self+oss`, `self+builtin`, `self+oss+builtin`)별 및 경량·무거움별 전체 유효 파이프 경로 수를 반드시 산출해야 한다. | `G-002` | `TEST-011` |
 
 ---
 

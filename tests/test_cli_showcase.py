@@ -38,6 +38,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 import build_site
+import pipe_dp
 import site_data
 
 MINIMAL_VALID_GIF = b"GIF89a" + (b"\x00" * 2048)
@@ -68,8 +69,8 @@ class TestCliShowcaseContracts(unittest.TestCase):
             self.assertEqual(build_site.main(["--catalog", str(wrong_version), "--dry-run"]), 2)
 
     def test_002_python_stdlib_only_zero_third_party_imports(self) -> None:
-        allowed = set(getattr(sys, "stdlib_module_names", ())) | {"site_data", "build_site"}
-        for script_path in (SCRIPTS_DIR / "site_data.py", SCRIPTS_DIR / "build_site.py"):
+        allowed = set(getattr(sys, "stdlib_module_names", ())) | {"site_data", "build_site", "pipe_dp"}
+        for script_path in (SCRIPTS_DIR / "site_data.py", SCRIPTS_DIR / "build_site.py", SCRIPTS_DIR / "pipe_dp.py"):
             unexpected = _collect_top_level_imports(script_path) - allowed
             self.assertEqual(unexpected, set(), f"Unexpected imports in {script_path.name}: {unexpected}")
 
@@ -171,6 +172,24 @@ class TestCliShowcaseContracts(unittest.TestCase):
             (bad_docs / "app.js").write_text('node.innerHTML = untrusted;', encoding="utf-8")
             bad_codes = {item["code"] for item in site_data._check_static_web_security(bad_docs)}
             self.assertEqual(bad_codes, {"MISSING_CSP", "EXTERNAL_RESOURCE", "INLINE_HANDLER", "UNSAFE_DOM_SINK"})
+
+    def test_011_dynamic_programming_exact_counts_and_invariants(self) -> None:
+        summary = pipe_dp.compute_exact_pipeline_summary(pipe_dp.build_semantic_dag_vertices())
+        self.assertEqual(summary["total_all"], summary["total_light"] + summary["total_heavy"])
+        self.assertEqual(summary["total_all"], sum(summary["by_mask"].values()))
+        self.assertEqual(
+            summary["total_self_anchored"],
+            summary["total_self_anchored_light"] + summary["total_self_anchored_heavy"],
+        )
+        self.assertEqual(summary["by_mask"]["self"], len(summary["self_only_paths"]))
+        self.assertGreaterEqual(summary["total_self_anchored"], 5000)
+        self.assertEqual(len(summary["heavy_examples"]), 6)
+        for length_totals in summary["by_length_and_mask"].values():
+            self.assertGreater(sum(length_totals.values()), 0)
+        self.assertEqual(
+            sum(sum(bucket.values()) for bucket in summary["by_length_and_mask"].values()),
+            summary["total_all"],
+        )
 
 
 if __name__ == "__main__":

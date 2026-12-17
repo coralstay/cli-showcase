@@ -27,6 +27,8 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
+from pipe_dp import build_semantic_dag_vertices, compute_exact_pipeline_summary
+
 SCHEMA_VERSION = 1
 MAX_GIF_BYTES = 4 * 1024 * 1024
 MIN_GIF_BYTES = 1024
@@ -227,6 +229,7 @@ def build_showcase_dataset(
 ) -> dict[str, Any]:
     """Assemble deterministic, sanitized showcase data.json payload from SSOT catalog."""
     commands = _normalize_command_entries(catalog)
+    pipeline_summary = compute_exact_pipeline_summary(build_semantic_dag_vertices())
     counts = {
         "self": sum(1 for item in commands if item["kind"] == "self"),
         "oss": sum(1 for item in commands if item["kind"] == "oss"),
@@ -234,6 +237,10 @@ def build_showcase_dataset(
         "total": len(commands),
         "scenarios": len(SCENARIO_DEFINITIONS),
         "audit_rules": 9,
+        "dp_total": pipeline_summary["total_all"],
+        "dp_self_anchored": pipeline_summary["total_self_anchored"],
+        "dp_self_light": pipeline_summary["total_self_anchored_light"],
+        "dp_self_heavy": pipeline_summary["total_self_anchored_heavy"],
     }
     scenarios: list[dict[str, Any]] = []
     for definition in SCENARIO_DEFINITIONS:
@@ -249,6 +256,7 @@ def build_showcase_dataset(
         "catalog_version": str(catalog.get("catalog_version", "1.0.0")),
         "counts": counts,
         "scenarios": scenarios,
+        "dp": pipeline_summary,
         "pipe_recipes": recipes,
         "pipe_matrix": _build_pipe_matrix(catalog),
         "commands": commands,

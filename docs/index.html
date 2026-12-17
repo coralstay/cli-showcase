@@ -16,7 +16,8 @@
         <span class="brand-text">coralstay / cli-showcase</span>
       </a>
       <nav class="site-nav" aria-label="주요 섹션">
-        <a href="#scenarios">실행 시나리오 6종</a>
+        <a href="#scenarios">실행 GIF 6종</a>
+        <a href="#dp-explorer">DP 전체 경로 (7,249)</a>
         <a href="#catalog">3계층 도구 76종</a>
         <a href="#pipe-matrix">파이프 호환성</a>
         <a href="#standards">공학 표준</a>
@@ -48,6 +49,10 @@
           <div class="kpi-card">
             <span class="kpi-value" id="kpi-builtin">20</span>
             <span class="kpi-label">운영체제 기본 도구 (os-builtin)</span>
+          </div>
+          <div class="kpi-card kpi-accent">
+            <span class="kpi-value" id="kpi-dp-self">6,189</span>
+            <span class="kpi-label">자체 도구 포함 DP 유효 경로 (전체 7,249)</span>
           </div>
           <div class="kpi-card kpi-accent">
             <span class="kpi-value" id="kpi-audit">CLI-01~09</span>
@@ -90,7 +95,91 @@
       </div>
     </section>
 
-    <section id="catalog" class="section section-alt">
+    <section id="dp-explorer" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>다이나믹 프로그래밍 전체 파이프 경로 탐색기 (4단계 시맨틱 DAG)</h2>
+          <p>
+            76종 도구를 11종 정밀 파이프 타입과 4단계 단방향 비순환 그래프(원천 생성 → 필터·추출 → 검증·계획·빌드 → 집계·요약)로
+            구성하고, 3비트 계층 비트마스크(<code>자체 제작 / 외부 고정 / 운영체제 기본</code>) 다이나믹 프로그래밍으로
+            동일 명령 반복 없는 <strong>모든 유효 파이프 경로</strong>를 산출했습니다.
+          </p>
+        </div>
+
+        <div class="table-wrap dp-summary-wrap">
+          <table class="catalog-table dp-summary-table">
+            <thead>
+              <tr>
+                <th>계층 조합 (클릭해 바로 필터)</th>
+                <th>전체 경로</th>
+                <th>경량 · 즉시 실행</th>
+                <th>무거운 빌드·스캔·쓰기</th>
+                <th>2단계</th>
+                <th>3단계</th>
+                <th>4단계</th>
+              </tr>
+            </thead>
+            <tbody id="dp-summary-tbody"></tbody>
+          </table>
+        </div>
+
+        <h3 class="sub-heading dp-sub-heading">무거운 빌드 · 보안 스캔 · 인프라 · 실커널 대표 시나리오 6종</h3>
+        <p class="dp-sub-desc">
+          디스크 쓰기·외부 렌더러 빌드·전체 취약점 스캔·커널 프로브 부착이 수반되는 무거운 파이프라인은
+          아래 안전장치(<code>--dry-run</code> · 비용 상한 · <code>SIGPIPE 141</code>)와 함께 선별 실행합니다.
+        </p>
+        <div id="heavy-grid" class="heavy-grid"></div>
+
+        <h3 class="sub-heading dp-sub-heading">전체 유효 파이프 경로 실시간 전수 목록</h3>
+        <div class="dp-controls">
+          <div class="filter-pills" id="dp-tier-pills" role="group" aria-label="계층 조합 필터">
+            <button type="button" class="pill active" data-tier="self-anchored">자체 포함 전체</button>
+            <button type="button" class="pill" data-tier="self">자체 제작 단독</button>
+            <button type="button" class="pill" data-tier="self+oss">자체 + 외부 고정</button>
+            <button type="button" class="pill" data-tier="self+builtin">자체 + 운영체제 기본</button>
+            <button type="button" class="pill" data-tier="self+oss+builtin">자체 + 외부 + 운영체제</button>
+            <button type="button" class="pill" data-tier="external-only">외부·기본 전용</button>
+            <button type="button" class="pill" data-tier="all">전체 7,249</button>
+          </div>
+          <div class="dp-sub-controls">
+            <label class="dp-select-label">
+              <span>무게</span>
+              <select id="dp-weight-filter">
+                <option value="all">전체 (경량 + 무거움)</option>
+                <option value="light">경량 · 즉시 실행만</option>
+                <option value="heavy">무거운 빌드·스캔·쓰기만</option>
+              </select>
+            </label>
+            <label class="dp-select-label">
+              <span>길이</span>
+              <select id="dp-length-filter">
+                <option value="all">전체 (2~4단계)</option>
+                <option value="2">2단계 (A | B)</option>
+                <option value="3">3단계 (A | B | C)</option>
+                <option value="4">4단계 (A | B | C | D)</option>
+              </select>
+            </label>
+            <label class="search-box">
+              <span class="sr-only">파이프 경로 내 도구·설명 검색</span>
+              <input type="search" id="dp-search" placeholder="도구명·파이프 키워드 검색 (예: req-lint, trivy, jq)..." autocomplete="off">
+            </label>
+          </div>
+        </div>
+
+        <div class="dp-pager-bar">
+          <span id="dp-match-status" class="table-footnote"></span>
+          <div class="dp-pager-actions">
+            <button type="button" id="dp-prev-page" class="btn-ghost">이전 50건</button>
+            <span id="dp-page-indicator" class="table-footnote"></span>
+            <button type="button" id="dp-next-page" class="btn-ghost">다음 50건</button>
+          </div>
+        </div>
+
+        <div id="dp-path-list" class="dp-path-list" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="catalog" class="section">
       <div class="container">
         <div class="section-head">
           <h2>3계층 명령줄 도구 탐색기 (단일 정본 자동 동기화)</h2>
