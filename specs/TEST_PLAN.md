@@ -31,5 +31,5 @@ updated_date: '2026-12-17'
 - `G5`: `scripts/build_site.py --check --strict --json`, `AGPL-3.0-only` 라이선스 확인, `ai-antigravity` 서명 커밋, 배포 URL `HTTP 200`
 
 ## 4. 완료 기준 (`Exit Criteria`)
-- `TEST-001 ~ TEST-010` 전원 통과, 미해결 결함 `0건`
+- `TEST-001 ~ TEST-012` 전원 통과(JavaScript 런타임 동치 및 실전 무캐시 파이프 검증 포함), 미해결 결함 `0건`
 - `RTM` 전 행 상태 `Verified` 갱신 및 `req-lint --strict` 통과

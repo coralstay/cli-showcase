@@ -11,8 +11,8 @@
 # [왜] 정적 웹페이지의 도구 카탈로그·시나리오 실측 출력·자산 무결성이 수동 편집으로 드리프트하는 것을 막고,
 #   AE-01~AE-09 및 CLI-01~CLI-09 계약을 지키는 결정론적 빌드·검증 명령줄 진입점을 제공한다.
 #   참고 표준: POSIX.1-2024, clig.dev, engineering-baselines 01~03 CLI 표준, OWASP ASVS v5.0.0.
-# [동작] 입력: --catalog 경로 · --docs-dir · --dry-run · --check · --capture-samples · --format text|json|ndjson →
-#   처리: site_data 순수 코어 호출(선택적 실측 샘플 수집) → 원자적 docs/data.json 기록 또는 무결성 검증 →
+# [동작] 입력: --catalog 경로 · --docs-dir · --dry-run · --check · --strict · --capture-samples · --format →
+#   처리: site_data 순수 코어 호출(선택적 pipefail 실측 샘플 수집) → mkstemp+fsync 원자적 기록 또는 무결성 검증 →
 #   출력: 텍스트 요약 또는 표준 5키 JSON/줄바꿈 구분 JSON 봉투 및 표준 종료 코드(0/1/2/130/141).
 # [확인] tests/test_cli_showcase.py, cli-audit scripts/build_site.py --help-contract --broken-pipe --strict,
 #   ruff check, arch-fitness.py --strict, source-header lint --strict.
@@ -27,6 +27,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -36,6 +37,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from site_data import (
+    DATA_JS_PREFIX,
     SCENARIO_DEFINITIONS,
     SCHEMA_VERSION,
     build_showcase_dataset,
@@ -44,7 +46,7 @@ from site_data import (
     verify_site_artifacts,
 )
 
-CLI_VERSION = "1.0.0"
+CLI_VERSION = "1.1.0"
 REPO_ROOT = SCRIPT_DIR.parent
 DEFAULT_WORKSPACE_ROOT = REPO_ROOT.parent
 DEFAULT_CATALOG_PATH = DEFAULT_WORKSPACE_ROOT / "dev-tools" / "engineering-baselines" / "catalog" / "bin-cli-catalog.json"
@@ -71,13 +73,13 @@ Options:
   --capture-samples          6개 시나리오 파이프를 실제 실행해 실측 출력을 갱신
   --dry-run                  파일을 쓰지 않고 생성 예정 요약만 출력
   --check                    docs/ 정적 사이트·GIF 자산·OWASP ASVS 보안 무결성 검증
-  --strict                   검증 경고/오류를 실패(exit 1)로 처리
+  --strict                   명세 문서 경로 유출·DP 그래프 드리프트까지 엄격 검증
   --format text|json|ndjson  출력 형식 지정 (기본값: text)
   --json                     RFC 8259 JSON 파이프 봉투 출력 (--format json 단축)
 
 Exit Codes:
   0    정상 완료 또는 검증 통과
-  1    자산 누락 · 카탈로그 드리프트 · 보안 규칙 위반
+  1    자산 누락 · 카탈로그 드리프트 · 보안 규칙 위반 · 실측 캡처 실패
   2    알 수 없는 옵션 · 손상된 카탈로그 입력 오류
   130  사용자 인터럽트(SIGINT)
   141  하류 파이프 조기 종료(SIGPIPE)
@@ -129,29 +131,48 @@ def _emit_envelope(
 
 def _atomic_write_text(target_path: Path, content: str) -> None:
     target_path.parent.mkdir(parents=True, exist_ok=True)
-    temp_path = target_path.with_name(f".{target_path.name}.tmp")
-    temp_path.write_text(content, encoding="utf-8")
-    os.replace(temp_path, target_path)
+    temp_name = ""
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=str(target_path.parent),
+            prefix=f".{target_path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as handle:
+            temp_name = handle.name
+            handle.write(content)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temp_name, target_path)
+    except BaseException:
+        if temp_name and os.path.exists(temp_name):
+            os.unlink(temp_name)
+        raise
 
 
 def _capture_live_samples(workspace_root: Path) -> dict[str, str]:
-    env = dict(os.environ)
-    bin_dir = str(workspace_root / "bin")
-    env["PATH"] = f"{bin_dir}:{env.get('PATH', '')}"
-    env["NO_COLOR"] = "1"
+    environment = dict(os.environ)
+    environment["PATH"] = f"{workspace_root / 'bin'}:{environment.get('PATH', '')}"
+    environment["NO_COLOR"] = "1"
+    environment["PYTHONDONTWRITEBYTECODE"] = "1"
     captured: dict[str, str] = {}
     for scenario in SCENARIO_DEFINITIONS:
         completed = subprocess.run(
-            ["/bin/sh", "-c", str(scenario["command"])],
+            ["/bin/bash", "-o", "pipefail", "-c", str(scenario["command"])],
             cwd=str(workspace_root),
-            env=env,
+            env=environment,
             capture_output=True,
             text=True,
             timeout=DEFAULT_CAPTURE_TIMEOUT,
             check=False,
         )
-        raw_output = completed.stdout.strip() or completed.stderr.strip()
-        captured[str(scenario["id"])] = sanitize_public_text(raw_output)
+        stdout_text = completed.stdout.strip()
+        if completed.returncode != 0 or not stdout_text:
+            detail = completed.stderr.strip() or "empty stdout"
+            raise RuntimeError(f"Scenario {scenario['id']} capture failed (exit={completed.returncode}): {detail}")
+        captured[str(scenario["id"])] = sanitize_public_text(stdout_text)
     return captured
 
 
@@ -164,7 +185,7 @@ def _load_or_capture_samples(samples_path: Path, capture_live: bool, dry_run: bo
     if samples_path.is_file():
         loaded = json.loads(samples_path.read_text(encoding="utf-8"))
         if isinstance(loaded, dict):
-            return {str(key): str(val) for key, val in loaded.items()}
+            return {str(key): str(entry) for key, entry in loaded.items()}
     return {}
 
 
@@ -189,9 +210,13 @@ def build_parser() -> argparse.ArgumentParser:
 def _run_check(parsed: argparse.Namespace, output_format: str) -> int:
     catalog = load_catalog_json(parsed.catalog.expanduser().resolve())
     docs_dir = parsed.docs_dir.expanduser().resolve()
-    findings = verify_site_artifacts(docs_dir, catalog)
+    findings = verify_site_artifacts(docs_dir, catalog, strict=bool(parsed.strict))
     verdict = "FAIL" if findings else "PASS"
-    summary = {"docs_dir": sanitize_public_text(str(docs_dir)), "findings": len(findings)}
+    summary = {
+        "docs_dir": sanitize_public_text(str(docs_dir)),
+        "strict": bool(parsed.strict),
+        "findings": len(findings),
+    }
     items = [
         {"code": item["code"], "path": sanitize_public_text(item["path"]), "message": item["message"]}
         for item in findings
@@ -214,7 +239,7 @@ def _run_build(parsed: argparse.Namespace, output_format: str) -> int:
     data_path = docs_dir / "data.json"
     data_script_path = docs_dir / "data.js"
     safe_js_json = serialized.replace("</", "<\\/")
-    data_script_body = f'"use strict";\nwindow.CLI_SHOWCASE_DATA = {safe_js_json.rstrip()};\n'
+    data_script_body = f"{DATA_JS_PREFIX}{safe_js_json.rstrip()};\n"
     if not parsed.dry_run:
         _atomic_write_text(data_path, serialized)
         _atomic_write_text(data_script_path, data_script_body)
@@ -259,6 +284,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     except ValueError as input_error:
         print(f"build-site: error: {input_error}", file=sys.stderr)
         return 2
+    except RuntimeError as runtime_error:
+        print(f"build-site: error: {runtime_error}", file=sys.stderr)
+        return 1
     except KeyboardInterrupt:
         return 130
 

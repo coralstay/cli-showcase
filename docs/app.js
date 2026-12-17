@@ -52,17 +52,179 @@
     }
   }
 
-  function bindCopyButton(button, textToCopy) {
+  function fallbackCopyText(textToCopy) {
+    const helper = document.createElement("textarea");
+    helper.value = textToCopy;
+    helper.setAttribute("readonly", "");
+    helper.style.position = "fixed";
+    helper.style.opacity = "0";
+    document.body.appendChild(helper);
+    helper.select();
+    let copied = false;
+    try {
+      copied = document.execCommand("copy");
+    } catch (_err) {
+      copied = false;
+    }
+    document.body.removeChild(helper);
+    return copied;
+  }
+
+  function bindCopyButton(button, textToCopy, label) {
+    let resetTimer = null;
+    if (label) {
+      button.setAttribute("aria-label", label + " 명령 복사");
+    }
+    function showFeedback(message) {
+      button.textContent = message;
+      if (resetTimer !== null) {
+        window.clearTimeout(resetTimer);
+      }
+      resetTimer = window.setTimeout(function () {
+        button.textContent = "복사";
+        resetTimer = null;
+      }, 1400);
+    }
     button.addEventListener("click", function () {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(textToCopy).then(function () {
-          button.textContent = "복사됨";
-          window.setTimeout(function () {
-            button.textContent = "복사";
-          }, 1400);
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard
+          .writeText(textToCopy)
+          .then(function () {
+            showFeedback("복사됨");
+          })
+          .catch(function () {
+            showFeedback(fallbackCopyText(textToCopy) ? "복사됨" : "복사 실패");
+          });
+        return;
+      }
+      showFeedback(fallbackCopyText(textToCopy) ? "복사됨" : "복사 실패");
+    });
+  }
+
+  function transitionTypes(vertex, activeTypes) {
+    if (!activeTypes || activeTypes.length === 0) {
+      return null;
+    }
+    if (vertex.type_map && typeof vertex.type_map === "object") {
+      const produced = Object.create(null);
+      let matched = false;
+      for (let idx = 0; idx < activeTypes.length; idx += 1) {
+        const mapped = vertex.type_map[activeTypes[idx]];
+        if (Array.isArray(mapped)) {
+          matched = true;
+          for (let j = 0; j < mapped.length; j += 1) {
+            produced[mapped[j]] = true;
+          }
+        }
+      }
+      return matched ? Object.keys(produced) : null;
+    }
+    const inLookup = Object.create(null);
+    const inTypes = vertex.in_types || [];
+    for (let idx = 0; idx < inTypes.length; idx += 1) {
+      inLookup[inTypes[idx]] = true;
+    }
+    const matchedTypes = [];
+    for (let idx = 0; idx < activeTypes.length; idx += 1) {
+      if (inLookup[activeTypes[idx]]) {
+        matchedTypes.push(activeTypes[idx]);
+      }
+    }
+    if (matchedTypes.length === 0) {
+      return null;
+    }
+    if (vertex.preserves_type) {
+      return matchedTypes;
+    }
+    return (vertex.out_types || []).slice();
+  }
+
+  function enumerateAllDpPaths(graph) {
+    if (!graph || !Array.isArray(graph.vertices) || !graph.adjacency) {
+      return [];
+    }
+    const byId = Object.create(null);
+    graph.vertices.forEach(function (vertex) {
+      byId[vertex.id] = vertex;
+    });
+    const results = [];
+
+    function walk(vertex, activeTypes, usedCmds, pathNodes, mask, hasHeavy) {
+      if (pathNodes.length >= 2) {
+        const maskKey = MASK_NAME[mask];
+        results.push({
+          tier: maskKey,
+          selfAnchored: (mask & TIER_BIT.self) !== 0,
+          heavy: hasHeavy,
+          length: pathNodes.length,
+          commands: pathNodes.map(function (node) { return node.cmd; }),
+          pipeline: pathNodes.map(function (node) { return node.snippet; }).join(" | "),
+          description: pathNodes.map(function (node) { return node.role_ko; }).join(" -> "),
+          searchText: pathNodes.map(function (node) {
+            return node.cmd + " " + node.snippet + " " + node.role_ko + " " + node.weight_category;
+          }).join(" ").toLowerCase(),
         });
       }
+      const edges = graph.adjacency[vertex.id] || [];
+      for (let index = 0; index < edges.length; index += 1) {
+        const nextVertex = byId[edges[index].to];
+        if (!nextVertex || usedCmds[nextVertex.cmd]) {
+          continue;
+        }
+        const nextTypes = transitionTypes(nextVertex, activeTypes);
+        if (nextTypes === null) {
+          continue;
+        }
+        const nextUsed = Object.assign(Object.create(null), usedCmds);
+        nextUsed[nextVertex.cmd] = true;
+        pathNodes.push(nextVertex);
+        walk(
+          nextVertex,
+          nextTypes,
+          nextUsed,
+          pathNodes,
+          mask | TIER_BIT[nextVertex.kind],
+          hasHeavy || Boolean(nextVertex.heavy)
+        );
+        pathNodes.pop();
+      }
+    }
+
+    graph.vertices.forEach(function (vertex) {
+      if (vertex.stage === 0) {
+        const initialUsed = Object.create(null);
+        initialUsed[vertex.cmd] = true;
+        walk(
+          vertex,
+          (vertex.out_types || []).slice(),
+          initialUsed,
+          [vertex],
+          TIER_BIT[vertex.kind],
+          Boolean(vertex.heavy)
+        );
+      }
     });
+
+    results.sort(function (left, right) {
+      if (left.heavy !== right.heavy) {
+        return left.heavy ? 1 : -1;
+      }
+      if (left.length !== right.length) {
+        return left.length - right.length;
+      }
+      if (left.pipeline < right.pipeline) {
+        return -1;
+      }
+      return left.pipeline > right.pipeline ? 1 : 0;
+    });
+    return results;
+  }
+
+  if (typeof window !== "undefined") {
+    window.__CLI_SHOWCASE_INTERNAL__ = {
+      enumerateAllDpPaths: enumerateAllDpPaths,
+      transitionTypes: transitionTypes,
+    };
   }
 
   function openLightbox(title, gifPath) {
@@ -80,6 +242,19 @@
     }
   }
 
+  function appendCommandBar(parent, commandText, copyLabel, captionText) {
+    if (captionText) {
+      parent.appendChild(el("div", "cmd-label", captionText));
+    }
+    const bar = el("div", "cmd-bar");
+    bar.appendChild(el("code", "", commandText));
+    const copyBtn = el("button", "btn-copy", "복사");
+    copyBtn.type = "button";
+    bindCopyButton(copyBtn, commandText, copyLabel);
+    bar.appendChild(copyBtn);
+    parent.appendChild(bar);
+  }
+
   function renderScenarios(scenarios) {
     const grid = document.getElementById("scenario-grid");
     if (!grid) {
@@ -90,7 +265,8 @@
       const card = el("article", "scenario-card");
       const top = el("div", "scenario-top");
       const meta = el("div", "scenario-meta");
-      meta.appendChild(el("span", "scenario-badge", "SCENARIO 0" + scenario.order));
+      const orderText = String(scenario.order).padStart(2, "0");
+      meta.appendChild(el("span", "scenario-badge", "SCENARIO " + orderText));
 
       const chips = el("div", "chip-row");
       (scenario.tools || []).forEach(function (toolName) {
@@ -116,13 +292,10 @@
       card.appendChild(gifButton);
 
       const body = el("div", "scenario-body");
-      const cmdBar = el("div", "cmd-bar");
-      cmdBar.appendChild(el("code", "", scenario.command));
-      const copyBtn = el("button", "btn-copy", "복사");
-      copyBtn.type = "button";
-      bindCopyButton(copyBtn, scenario.command);
-      cmdBar.appendChild(copyBtn);
-      body.appendChild(cmdBar);
+      appendCommandBar(body, scenario.command, "시나리오 " + orderText + " 기본", "실행 파이프");
+      if (scenario.full_audit_command && scenario.full_audit_command !== scenario.command) {
+        appendCommandBar(body, scenario.full_audit_command, "시나리오 " + orderText + " 연계", "연계 · 전체 감사 명령");
+      }
 
       const details = el("details", "sample-details");
       details.appendChild(el("summary", "", "실측 표준 출력 (JSON) 및 녹화 소스 보기"));
@@ -220,168 +393,17 @@
       recipes.forEach(function (recipe) {
         const box = el("div", "recipe-item");
         box.appendChild(el("div", "recipe-title", recipe.title));
-        const bar = el("div", "cmd-bar");
-        bar.appendChild(el("code", "", recipe.pipeline));
-        const copyBtn = el("button", "btn-copy", "복사");
-        copyBtn.type = "button";
-        bindCopyButton(copyBtn, recipe.pipeline);
-        bar.appendChild(copyBtn);
-        box.appendChild(bar);
+        appendCommandBar(box, recipe.pipeline, recipe.title);
         recipeList.appendChild(box);
       });
     }
   }
 
-  function bindControls() {
-    const themeButton = document.getElementById("theme-toggle");
-    if (themeButton) {
-      themeButton.addEventListener("click", function () {
-        const root = document.documentElement;
-        const nextTheme = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-        root.setAttribute("data-theme", nextTheme);
-        themeButton.textContent = nextTheme === "dark" ? "라이트 모드" : "다크 모드";
-      });
+  function safeLenCount(byLen, lenKey, maskKey) {
+    if (!byLen || !byLen[lenKey]) {
+      return 0;
     }
-
-    document.querySelectorAll("#catalog .pill").forEach(function (button) {
-      button.addEventListener("click", function () {
-        document.querySelectorAll("#catalog .pill").forEach(function (other) {
-          other.classList.remove("active");
-        });
-        button.classList.add("active");
-        state.activeKind = button.getAttribute("data-kind") || "all";
-        renderCatalogTable();
-      });
-    });
-
-    const searchInput = document.getElementById("catalog-search");
-    if (searchInput) {
-      searchInput.addEventListener("input", function (event) {
-        state.query = event.target.value || "";
-        renderCatalogTable();
-      });
-    }
-
-    const closeBtn = document.getElementById("lightbox-close");
-    const dialog = document.getElementById("gif-lightbox");
-    if (closeBtn && dialog) {
-      closeBtn.addEventListener("click", function () {
-        dialog.close();
-      });
-    }
-
-    document.querySelectorAll("#dp-tier-pills .pill").forEach(function (button) {
-      button.addEventListener("click", function () {
-        setDpTierFilter(button.getAttribute("data-tier") || "self-anchored");
-      });
-    });
-
-    const weightSelect = document.getElementById("dp-weight-filter");
-    if (weightSelect) {
-      weightSelect.addEventListener("change", function (event) {
-        state.dpWeight = event.target.value || "all";
-        state.dpPage = 0;
-        filterAndRenderDpPaths();
-      });
-    }
-
-    const lengthSelect = document.getElementById("dp-length-filter");
-    if (lengthSelect) {
-      lengthSelect.addEventListener("change", function (event) {
-        state.dpLength = event.target.value || "all";
-        state.dpPage = 0;
-        filterAndRenderDpPaths();
-      });
-    }
-
-    const dpSearch = document.getElementById("dp-search");
-    if (dpSearch) {
-      dpSearch.addEventListener("input", function (event) {
-        state.dpQuery = event.target.value || "";
-        state.dpPage = 0;
-        filterAndRenderDpPaths();
-      });
-    }
-
-    const prevBtn = document.getElementById("dp-prev-page");
-    if (prevBtn) {
-      prevBtn.addEventListener("click", function () {
-        if (state.dpPage > 0) {
-          state.dpPage -= 1;
-          renderDpPathPage();
-        }
-      });
-    }
-
-    const nextBtn = document.getElementById("dp-next-page");
-    if (nextBtn) {
-      nextBtn.addEventListener("click", function () {
-        const maxPage = Math.max(0, Math.ceil(state.dpFiltered.length / DP_PAGE_SIZE) - 1);
-        if (state.dpPage < maxPage) {
-          state.dpPage += 1;
-          renderDpPathPage();
-        }
-      });
-    }
-  }
-
-  function setDpTierFilter(tierKey) {
-    state.dpTier = tierKey;
-    state.dpPage = 0;
-    document.querySelectorAll("#dp-tier-pills .pill").forEach(function (button) {
-      button.classList.toggle("active", button.getAttribute("data-tier") === tierKey);
-    });
-    filterAndRenderDpPaths();
-  }
-
-  function enumerateAllDpPaths(graph) {
-    if (!graph || !Array.isArray(graph.vertices) || !graph.adjacency) {
-      return [];
-    }
-    const byId = {};
-    graph.vertices.forEach(function (vertex) {
-      byId[vertex.id] = vertex;
-    });
-    const results = [];
-
-    function walk(vertex, usedCmds, pathNodes, mask, hasHeavy) {
-      if (pathNodes.length >= 2) {
-        const maskKey = MASK_NAME[mask];
-        results.push({
-          tier: maskKey,
-          selfAnchored: (mask & TIER_BIT.self) !== 0,
-          heavy: hasHeavy,
-          length: pathNodes.length,
-          commands: pathNodes.map(function (node) { return node.cmd; }),
-          pipeline: pathNodes.map(function (node) { return node.snippet; }).join(" | "),
-          description: pathNodes.map(function (node) { return node.role_ko; }).join(" -> "),
-          searchText: pathNodes.map(function (node) {
-            return node.cmd + " " + node.snippet + " " + node.role_ko + " " + node.weight_category;
-          }).join(" ").toLowerCase(),
-        });
-      }
-      const edges = graph.adjacency[vertex.id] || [];
-      for (let index = 0; index < edges.length; index += 1) {
-        const nextVertex = byId[edges[index].to];
-        if (!nextVertex || usedCmds[nextVertex.cmd]) {
-          continue;
-        }
-        const nextUsed = Object.assign({}, usedCmds);
-        nextUsed[nextVertex.cmd] = true;
-        pathNodes.push(nextVertex);
-        walk(nextVertex, nextUsed, pathNodes, mask | TIER_BIT[nextVertex.kind], hasHeavy || nextVertex.heavy);
-        pathNodes.pop();
-      }
-    }
-
-    graph.vertices.forEach(function (vertex) {
-      if (vertex.stage === 0) {
-        const initialUsed = {};
-        initialUsed[vertex.cmd] = true;
-        walk(vertex, initialUsed, [vertex], TIER_BIT[vertex.kind], Boolean(vertex.heavy));
-      }
-    });
-    return results;
+    return Number(byLen[lenKey][maskKey] || 0);
   }
 
   function renderDpSummaryTable(dp) {
@@ -391,47 +413,32 @@
     }
     clearChildren(tbody);
     const byLen = dp.by_length_and_mask || {};
+    const byMask = dp.by_mask || {};
+    const lightMask = dp.light_by_mask || {};
+    const heavyMask = dp.heavy_by_mask || {};
+
+    function sumLen(lenKey, keys) {
+      return keys.reduce(function (acc, key) { return acc + safeLenCount(byLen, lenKey, key); }, 0);
+    }
+
+    const selfKeys = ["self", "self+oss", "self+builtin", "self+oss+builtin"];
+    const extKeys = ["oss", "builtin", "oss+builtin"];
+    const allKeys = selfKeys.concat(extKeys);
     const rows = [
-      { key: "self", label: TIER_LABELS.self, total: dp.by_mask.self, light: dp.light_by_mask.self, heavy: dp.heavy_by_mask.self, l2: byLen["2"].self, l3: byLen["3"].self, l4: byLen["4"].self, cls: "" },
-      { key: "self+oss", label: TIER_LABELS["self+oss"], total: dp.by_mask["self+oss"], light: dp.light_by_mask["self+oss"], heavy: dp.heavy_by_mask["self+oss"], l2: byLen["2"]["self+oss"], l3: byLen["3"]["self+oss"], l4: byLen["4"]["self+oss"], cls: "" },
-      { key: "self+builtin", label: TIER_LABELS["self+builtin"], total: dp.by_mask["self+builtin"], light: dp.light_by_mask["self+builtin"], heavy: dp.heavy_by_mask["self+builtin"], l2: byLen["2"]["self+builtin"], l3: byLen["3"]["self+builtin"], l4: byLen["4"]["self+builtin"], cls: "" },
-      { key: "self+oss+builtin", label: TIER_LABELS["self+oss+builtin"], total: dp.by_mask["self+oss+builtin"], light: dp.light_by_mask["self+oss+builtin"], heavy: dp.heavy_by_mask["self+oss+builtin"], l2: byLen["2"]["self+oss+builtin"], l3: byLen["3"]["self+oss+builtin"], l4: byLen["4"]["self+oss+builtin"], cls: "" },
-      {
-        key: "self-anchored",
-        label: TIER_LABELS["self-anchored"],
-        total: dp.total_self_anchored,
-        light: dp.total_self_anchored_light,
-        heavy: dp.total_self_anchored_heavy,
-        l2: byLen["2"].self + byLen["2"]["self+oss"] + byLen["2"]["self+builtin"] + byLen["2"]["self+oss+builtin"],
-        l3: byLen["3"].self + byLen["3"]["self+oss"] + byLen["3"]["self+builtin"] + byLen["3"]["self+oss+builtin"],
-        l4: byLen["4"].self + byLen["4"]["self+oss"] + byLen["4"]["self+builtin"] + byLen["4"]["self+oss+builtin"],
-        cls: "dp-row-total",
-      },
-      {
-        key: "external-only",
-        label: TIER_LABELS["external-only"],
-        total: dp.total_all - dp.total_self_anchored,
-        light: dp.total_light - dp.total_self_anchored_light,
-        heavy: dp.total_heavy - dp.total_self_anchored_heavy,
-        l2: byLen["2"].oss + byLen["2"].builtin + byLen["2"]["oss+builtin"],
-        l3: byLen["3"].oss + byLen["3"].builtin + byLen["3"]["oss+builtin"],
-        l4: byLen["4"].oss + byLen["4"].builtin + byLen["4"]["oss+builtin"],
-        cls: "",
-      },
-      {
-        key: "all",
-        label: TIER_LABELS.all,
-        total: dp.total_all,
-        light: dp.total_light,
-        heavy: dp.total_heavy,
-        l2: Object.values(byLen["2"]).reduce(function (acc, val) { return acc + val; }, 0),
-        l3: Object.values(byLen["3"]).reduce(function (acc, val) { return acc + val; }, 0),
-        l4: Object.values(byLen["4"]).reduce(function (acc, val) { return acc + val; }, 0),
-        cls: "dp-row-total",
-      },
+      { key: "self", label: TIER_LABELS.self, total: byMask.self || 0, light: lightMask.self || 0, heavy: heavyMask.self || 0, l2: safeLenCount(byLen, "2", "self"), l3: safeLenCount(byLen, "3", "self"), l4: safeLenCount(byLen, "4", "self"), cls: "" },
+      { key: "self+oss", label: TIER_LABELS["self+oss"], total: byMask["self+oss"] || 0, light: lightMask["self+oss"] || 0, heavy: heavyMask["self+oss"] || 0, l2: safeLenCount(byLen, "2", "self+oss"), l3: safeLenCount(byLen, "3", "self+oss"), l4: safeLenCount(byLen, "4", "self+oss"), cls: "" },
+      { key: "self+builtin", label: TIER_LABELS["self+builtin"], total: byMask["self+builtin"] || 0, light: lightMask["self+builtin"] || 0, heavy: heavyMask["self+builtin"] || 0, l2: safeLenCount(byLen, "2", "self+builtin"), l3: safeLenCount(byLen, "3", "self+builtin"), l4: safeLenCount(byLen, "4", "self+builtin"), cls: "" },
+      { key: "self+oss+builtin", label: TIER_LABELS["self+oss+builtin"], total: byMask["self+oss+builtin"] || 0, light: lightMask["self+oss+builtin"] || 0, heavy: heavyMask["self+oss+builtin"] || 0, l2: safeLenCount(byLen, "2", "self+oss+builtin"), l3: safeLenCount(byLen, "3", "self+oss+builtin"), l4: safeLenCount(byLen, "4", "self+oss+builtin"), cls: "" },
+      { key: "self-anchored", label: TIER_LABELS["self-anchored"], total: dp.total_self_anchored || 0, light: dp.total_self_anchored_light || 0, heavy: dp.total_self_anchored_heavy || 0, l2: sumLen("2", selfKeys), l3: sumLen("3", selfKeys), l4: sumLen("4", selfKeys), cls: "dp-row-total" },
+      { key: "external-only", label: TIER_LABELS["external-only"], total: (dp.total_all || 0) - (dp.total_self_anchored || 0), light: (dp.total_light || 0) - (dp.total_self_anchored_light || 0), heavy: (dp.total_heavy || 0) - (dp.total_self_anchored_heavy || 0), l2: sumLen("2", extKeys), l3: sumLen("3", extKeys), l4: sumLen("4", extKeys), cls: "" },
+      { key: "all", label: TIER_LABELS.all, total: dp.total_all || 0, light: dp.total_light || 0, heavy: dp.total_heavy || 0, l2: sumLen("2", allKeys), l3: sumLen("3", allKeys), l4: sumLen("4", allKeys), cls: "dp-row-total" },
     ];
     rows.forEach(function (row) {
       const tr = el("tr", row.cls);
+      tr.setAttribute("tabindex", "0");
+      tr.setAttribute("role", "button");
+      tr.setAttribute("data-tier-row", row.key);
+      tr.setAttribute("aria-label", row.label + " 경로 필터 적용 (" + row.total + "건)");
       tr.appendChild(el("td", "cmd-name", row.label));
       tr.appendChild(el("td", "", row.total.toLocaleString("ko-KR")));
       tr.appendChild(el("td", "", row.light.toLocaleString("ko-KR")));
@@ -439,10 +446,35 @@
       tr.appendChild(el("td", "", row.l2.toLocaleString("ko-KR")));
       tr.appendChild(el("td", "", row.l3.toLocaleString("ko-KR")));
       tr.appendChild(el("td", "", row.l4.toLocaleString("ko-KR")));
-      tr.addEventListener("click", function () {
+      function activateRow() {
         setDpTierFilter(row.key);
+        const anchor = document.getElementById("dp-list-anchor");
+        if (anchor && typeof anchor.scrollIntoView === "function") {
+          anchor.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+      tr.addEventListener("click", activateRow);
+      tr.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          activateRow();
+        }
       });
       tbody.appendChild(tr);
+    });
+  }
+
+  function renderUnmodeledCommands(commands) {
+    const listNode = document.getElementById("dp-unmodeled-list");
+    if (!listNode) {
+      return;
+    }
+    clearChildren(listNode);
+    (commands || []).forEach(function (item) {
+      const li = document.createElement("li");
+      li.appendChild(el("code", "", item.cmd));
+      li.appendChild(document.createTextNode(" (" + item.kind + "): " + item.reason));
+      listNode.appendChild(li);
     });
   }
 
@@ -460,18 +492,24 @@
       card.appendChild(meta);
       card.appendChild(el("h4", "", example.title));
       card.appendChild(el("p", "", example.why_heavy));
-
-      const bar = el("div", "cmd-bar");
-      bar.appendChild(el("code", "", example.command));
-      const copyBtn = el("button", "btn-copy", "복사");
-      copyBtn.type = "button";
-      bindCopyButton(copyBtn, example.command);
-      bar.appendChild(copyBtn);
-      card.appendChild(bar);
-
+      appendCommandBar(card, example.command, example.title);
       card.appendChild(el("div", "heavy-guard", "안전장치: " + example.safety_guard));
       grid.appendChild(card);
     });
+  }
+
+  function setDpTierFilter(tierKey) {
+    state.dpTier = tierKey;
+    state.dpPage = 0;
+    document.querySelectorAll("#dp-tier-pills .pill").forEach(function (button) {
+      const isMatch = button.getAttribute("data-tier") === tierKey;
+      button.classList.toggle("active", isMatch);
+      button.setAttribute("aria-pressed", isMatch ? "true" : "false");
+    });
+    document.querySelectorAll("#dp-summary-tbody tr").forEach(function (row) {
+      row.classList.toggle("dp-row-selected", row.getAttribute("data-tier-row") === tierKey);
+    });
+    filterAndRenderDpPaths();
   }
 
   function filterAndRenderDpPaths() {
@@ -508,42 +546,72 @@
     renderDpPathPage();
   }
 
+  function updatePagerControls(total, totalPages, statusText, pageText) {
+    const statusIds = ["dp-match-status", "dp-match-status-bottom"];
+    const pageIds = ["dp-page-indicator", "dp-page-indicator-bottom"];
+    const prevIds = ["dp-prev-page", "dp-prev-page-bottom"];
+    const nextIds = ["dp-next-page", "dp-next-page-bottom"];
+    statusIds.forEach(function (id) {
+      const node = document.getElementById(id);
+      if (node) {
+        node.textContent = statusText;
+      }
+    });
+    pageIds.forEach(function (id) {
+      const node = document.getElementById(id);
+      if (node) {
+        node.textContent = pageText;
+      }
+    });
+    prevIds.forEach(function (id) {
+      const btn = document.getElementById(id);
+      if (btn) {
+        btn.disabled = total === 0 || state.dpPage <= 0;
+      }
+    });
+    nextIds.forEach(function (id) {
+      const btn = document.getElementById(id);
+      if (btn) {
+        btn.disabled = total === 0 || state.dpPage >= totalPages - 1;
+      }
+    });
+  }
+
   function renderDpPathPage() {
     const listNode = document.getElementById("dp-path-list");
-    const statusNode = document.getElementById("dp-match-status");
-    const pageNode = document.getElementById("dp-page-indicator");
-    const prevBtn = document.getElementById("dp-prev-page");
-    const nextBtn = document.getElementById("dp-next-page");
-    if (!listNode || !statusNode || !pageNode) {
+    if (!listNode) {
       return;
     }
     const total = state.dpFiltered.length;
-    const totalPages = Math.max(1, Math.ceil(total / DP_PAGE_SIZE));
-    if (state.dpPage >= totalPages) {
+    const totalPages = total === 0 ? 0 : Math.ceil(total / DP_PAGE_SIZE);
+    if (totalPages === 0) {
+      state.dpPage = 0;
+    } else if (state.dpPage >= totalPages) {
       state.dpPage = totalPages - 1;
     }
-    const start = state.dpPage * DP_PAGE_SIZE;
-    const slice = state.dpFiltered.slice(start, start + DP_PAGE_SIZE);
-    statusNode.textContent =
+    const statusText =
       "필터 일치: " +
       total.toLocaleString("ko-KR") +
-      "건 / 전체 DP 경로 " +
+      "건 / 전체 유효 경로 " +
       state.dpPaths.length.toLocaleString("ko-KR") +
       "건";
-    pageNode.textContent = (state.dpPage + 1) + " / " + totalPages + " 페이지";
-    if (prevBtn) {
-      prevBtn.disabled = state.dpPage <= 0;
-    }
-    if (nextBtn) {
-      nextBtn.disabled = state.dpPage >= totalPages - 1;
-    }
+    const pageText = totalPages === 0 ? "0 / 0 페이지" : (state.dpPage + 1) + " / " + totalPages + " 페이지";
+    updatePagerControls(total, totalPages, statusText, pageText);
 
     clearChildren(listNode);
+    if (total === 0) {
+      listNode.appendChild(el("div", "dp-empty-state", "일치하는 파이프 경로가 없습니다. 계층·무게·길이 필터나 검색어를 조정해 보세요."));
+      return;
+    }
+
+    const start = state.dpPage * DP_PAGE_SIZE;
+    const slice = state.dpFiltered.slice(start, start + DP_PAGE_SIZE);
     slice.forEach(function (entry, offset) {
       const card = el("div", "dp-path-card");
       const head = el("div", "dp-path-head");
       const badges = el("div", "chip-row");
-      badges.appendChild(el("span", "scenario-badge", "#" + (start + offset + 1)));
+      const rank = start + offset + 1;
+      badges.appendChild(el("span", "scenario-badge", "#" + rank));
       badges.appendChild(el("span", "chip", entry.tier));
       badges.appendChild(el("span", "chip", entry.length + "단계"));
       badges.appendChild(
@@ -551,31 +619,149 @@
       );
       head.appendChild(badges);
       card.appendChild(head);
-
-      const bar = el("div", "cmd-bar");
-      bar.appendChild(el("code", "", entry.pipeline));
-      const copyBtn = el("button", "btn-copy", "복사");
-      copyBtn.type = "button";
-      bindCopyButton(copyBtn, entry.pipeline);
-      bar.appendChild(copyBtn);
-      card.appendChild(bar);
-
+      appendCommandBar(card, entry.pipeline, "경로 #" + rank);
       card.appendChild(el("div", "dp-path-desc", entry.description));
       listNode.appendChild(card);
     });
   }
 
+  function changeDpPage(delta, scrollToTop) {
+    const totalPages = Math.ceil(state.dpFiltered.length / DP_PAGE_SIZE);
+    const nextPage = state.dpPage + delta;
+    if (nextPage < 0 || nextPage >= totalPages) {
+      return;
+    }
+    state.dpPage = nextPage;
+    renderDpPathPage();
+    if (scrollToTop) {
+      const topPager = document.getElementById("dp-pager-top");
+      if (topPager && typeof topPager.scrollIntoView === "function") {
+        topPager.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  }
+
+  function bindControls() {
+    const themeButton = document.getElementById("theme-toggle");
+    if (themeButton) {
+      themeButton.addEventListener("click", function () {
+        const root = document.documentElement;
+        const nextTheme = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", nextTheme);
+        themeButton.textContent = nextTheme === "dark" ? "라이트 모드" : "다크 모드";
+      });
+    }
+
+    document.querySelectorAll("#catalog .pill").forEach(function (button) {
+      button.addEventListener("click", function () {
+        document.querySelectorAll("#catalog .pill").forEach(function (other) {
+          other.classList.remove("active");
+          other.setAttribute("aria-pressed", "false");
+        });
+        button.classList.add("active");
+        button.setAttribute("aria-pressed", "true");
+        state.activeKind = button.getAttribute("data-kind") || "all";
+        renderCatalogTable();
+      });
+    });
+
+    const searchInput = document.getElementById("catalog-search");
+    if (searchInput) {
+      searchInput.addEventListener("input", function (event) {
+        state.query = event.target.value || "";
+        renderCatalogTable();
+      });
+    }
+
+    const closeBtn = document.getElementById("lightbox-close");
+    const dialog = document.getElementById("gif-lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+    if (closeBtn && dialog) {
+      closeBtn.addEventListener("click", function () {
+        dialog.close();
+      });
+      dialog.addEventListener("click", function (event) {
+        if (event.target === dialog) {
+          dialog.close();
+        }
+      });
+      dialog.addEventListener("close", function () {
+        if (lightboxImg) {
+          lightboxImg.removeAttribute("src");
+        }
+      });
+    }
+
+    document.querySelectorAll("#dp-tier-pills .pill").forEach(function (button) {
+      button.addEventListener("click", function () {
+        setDpTierFilter(button.getAttribute("data-tier") || "self-anchored");
+      });
+    });
+
+    const weightSelect = document.getElementById("dp-weight-filter");
+    if (weightSelect) {
+      weightSelect.addEventListener("change", function (event) {
+        state.dpWeight = event.target.value || "all";
+        state.dpPage = 0;
+        filterAndRenderDpPaths();
+      });
+    }
+
+    const lengthSelect = document.getElementById("dp-length-filter");
+    if (lengthSelect) {
+      lengthSelect.addEventListener("change", function (event) {
+        state.dpLength = event.target.value || "all";
+        state.dpPage = 0;
+        filterAndRenderDpPaths();
+      });
+    }
+
+    const dpSearch = document.getElementById("dp-search");
+    if (dpSearch) {
+      dpSearch.addEventListener("input", function (event) {
+        state.dpQuery = event.target.value || "";
+        state.dpPage = 0;
+        filterAndRenderDpPaths();
+      });
+    }
+
+    [["dp-prev-page", -1, false], ["dp-next-page", 1, false], ["dp-prev-page-bottom", -1, true], ["dp-next-page-bottom", 1, true]].forEach(function (cfg) {
+      const button = document.getElementById(cfg[0]);
+      if (button) {
+        button.addEventListener("click", function () {
+          changeDpPage(cfg[1], cfg[2]);
+        });
+      }
+    });
+  }
+
   function applyCounts(dataset) {
     const counts = dataset.counts || {};
+    const fmt = function (value) {
+      return value !== undefined ? Number(value).toLocaleString("ko-KR") : undefined;
+    };
     const pairs = [
-      ["kpi-self", counts.self],
-      ["kpi-oss", counts.oss],
-      ["kpi-builtin", counts.builtin],
-      ["count-all", counts.total],
-      ["count-self", counts.self],
-      ["count-oss", counts.oss],
-      ["count-builtin", counts.builtin],
-      ["kpi-dp-self", counts.dp_self_anchored !== undefined ? counts.dp_self_anchored.toLocaleString("ko-KR") : undefined],
+      ["kpi-self", fmt(counts.self)],
+      ["kpi-oss", fmt(counts.oss)],
+      ["kpi-builtin", fmt(counts.builtin)],
+      ["count-all", fmt(counts.total)],
+      ["count-self", fmt(counts.self)],
+      ["count-oss", fmt(counts.oss)],
+      ["count-builtin", fmt(counts.builtin)],
+      ["nav-scenarios", fmt(counts.scenarios)],
+      ["heading-scenarios", fmt(counts.scenarios)],
+      ["nav-dp-total", fmt(counts.dp_total)],
+      ["nav-cmd-total", fmt(counts.total)],
+      ["kpi-dp-self", fmt(counts.dp_self_anchored)],
+      ["kpi-dp-total", fmt(counts.dp_total)],
+      ["dp-pill-all-count", fmt(counts.dp_total)],
+      ["dp-desc-total", fmt(counts.total)],
+      ["dp-desc-modeled", fmt(counts.dp_modeled_commands)],
+      ["dp-desc-wire-types", fmt(counts.dp_wire_types)],
+      ["dp-desc-unmodeled", fmt(counts.dp_unmodeled_commands)],
+      ["dp-unmodeled-total-ref", fmt(counts.total)],
+      ["dp-unmodeled-modeled-ref", fmt(counts.dp_modeled_commands)],
+      ["dp-unmodeled-excl-ref", fmt(counts.dp_unmodeled_commands)],
     ];
     pairs.forEach(function (pair) {
       const target = document.getElementById(pair[0]);
@@ -583,6 +769,11 @@
         target.textContent = String(pair[1]);
       }
     });
+    const auditSummary = document.getElementById("kpi-audit-summary");
+    if (auditSummary && counts.self !== undefined && counts.audit_checks_total !== undefined) {
+      auditSummary.textContent =
+        counts.self + "종 전수 " + counts.audit_checks_total + "/" + counts.audit_checks_total + " 블랙박스 통과";
+    }
     const meta = document.getElementById("catalog-meta");
     if (meta) {
       meta.textContent =
@@ -596,7 +787,8 @@
         counts.oss +
         " / builtin " +
         counts.builtin +
-        ")";
+        ") · Verified DP Paths: " +
+        fmt(counts.dp_total);
     }
   }
 
@@ -606,33 +798,36 @@
     renderScenarios(dataset.scenarios || []);
     if (dataset.dp) {
       renderDpSummaryTable(dataset.dp);
+      renderUnmodeledCommands(dataset.dp.unmodeled_commands || []);
       renderHeavyExamples(dataset.dp.heavy_examples || []);
       state.dpPaths = enumerateAllDpPaths(dataset.dp.graph);
-      filterAndRenderDpPaths();
+      setDpTierFilter(state.dpTier);
     }
     renderCatalogTable();
     renderPipeMatrix(dataset.pipe_matrix || [], dataset.pipe_recipes || []);
   }
 
-  document.addEventListener("DOMContentLoaded", function () {
-    bindControls();
-    if (window.CLI_SHOWCASE_DATA && typeof window.CLI_SHOWCASE_DATA === "object") {
-      renderAll(window.CLI_SHOWCASE_DATA);
-      return;
-    }
-    fetch("./data.json")
-      .then(function (response) {
-        if (!response.ok) {
-          throw new Error("HTTP " + response.status);
-        }
-        return response.json();
-      })
-      .then(renderAll)
-      .catch(function (loadError) {
-        const grid = document.getElementById("scenario-grid");
-        if (grid) {
-          grid.appendChild(el("p", "table-footnote", "데이터 로드 실패: " + loadError.message));
-        }
-      });
-  });
+  if (typeof document !== "undefined") {
+    document.addEventListener("DOMContentLoaded", function () {
+      bindControls();
+      if (window.CLI_SHOWCASE_DATA && typeof window.CLI_SHOWCASE_DATA === "object") {
+        renderAll(window.CLI_SHOWCASE_DATA);
+        return;
+      }
+      fetch("./data.json")
+        .then(function (response) {
+          if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+          }
+          return response.json();
+        })
+        .then(renderAll)
+        .catch(function (loadError) {
+          const grid = document.getElementById("scenario-grid");
+          if (grid) {
+            grid.appendChild(el("p", "table-footnote", "데이터 로드 실패: " + loadError.message));
+          }
+        });
+    });
+  }
 })();

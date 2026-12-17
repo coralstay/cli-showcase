@@ -14,7 +14,7 @@ updated_date: '2026-12-17'
 
 ### 1. 프로젝트 목적 (`Why`)
 - `~/githubs/bin` 아래 3계층 명령줄 도구(자체 제작 17종 · 외부 고정 39종 · 운영체제 기본 20종)와 파이프 조합으로 **인공지능 에이전트가 실제로 수행할 수 있는 결정론적 자동화 작업**을, 정적 웹페이지와 실제 실행 화면 움직이는 이미지(`GIF`)로 즉시 확인할 수 있게 공개합니다.
-- 정적 페이지 데이터가 [bin-cli-catalog.json](file:///Users/flynn_macpro/githubs/dev-tools/engineering-baselines/catalog/bin-cli-catalog.json) 단일 정본에서 자동 생성되어 문서 드리프트 `0건`을 유지합니다.
+- 정적 페이지 데이터가 `~/githubs/dev-tools/engineering-baselines/catalog/bin-cli-catalog.json` 단일 정본에서 자동 생성되어 문서 드리프트 `0건`을 유지합니다.
 
 ### 2. 측정 가능한 목표 및 성공 기준 (`Verify`)
 | 목표 ID | 측정 가능한 목표 | 성공 판정 기준 |
@@ -31,7 +31,7 @@ updated_date: '2026-12-17'
 
 ### 4. 시스템 경계 및 핵심 인도물 (`How` / `Limit`)
 - **개발 접근법**: Hybrid (명세·검증 게이트 선행 후 시나리오·UI 점진 보강)
-- **저장소 경계**: `/Users/flynn_macpro/githubs/cli-showcase`, 담당 `antigravity`, 라이선스 `AGPL-3.0-only`
+- **저장소 경계**: `~/githubs/cli-showcase`, 담당 `antigravity`, 라이선스 `AGPL-3.0-only`
 - **핵심 인도물**: `specs/` 표준 문서 4종, `tapes/*.tape` 6종, `scripts/build_site.py` + `scripts/site_data.py`, `docs/` 정적 웹사이트 및 `GIF` 6종, `tests/test_cli_showcase.py`
 
 ### 5. 프로젝트 리스크 (`Figure 4-5` RBS)

@@ -21,9 +21,9 @@ updated_date: '2026-12-17'
 | `FR-003` | `P0` | `G-002` | `ADR-004` (정적 사이트·자산 무결성 검증기) | `scripts/site_data.py::verify_site_artifacts` | `TEST-005` | `Verified` |
 | `FR-004` | `P0` | `G-003` | `ADR-004` (결함 주입 반증 Fail-Closed 판정) | `scripts/site_data.py::verify_site_artifacts` | `TEST-006` | `Verified` |
 | `FR-005` | `P0` | `G-003` | `ADR-005` (로컬 홈 경로·비밀정보 살균기) | `scripts/site_data.py::sanitize_public_text` | `TEST-007` | `Verified` |
-| `FR-006` | `P1` | `G-002` | `ADR-006` (무빌드 정적 DOM UI) | `docs/index.html`, `docs/app.js` | `TEST-008` | `Verified` |
+| `FR-006` | `P1` | `G-002` | `ADR-006` (무빌드 정적 DOM UI 및 JS 런타임 동치) | `docs/index.html`, `docs/app.js` | `TEST-008`, `TEST-012` | `Verified` |
 | `FR-007` | `P0` | `G-003` | `ADR-007` (`CLI-09` 닫힌 파이프 종료 코드 `141`) | `scripts/build_site.py::main` | `TEST-009` | `Verified` |
-| `FR-008` | `P1` | `G-002` | `ADR-008` (4단계 시맨틱 DAG 비트마스크 DP 경로 산출기) | `scripts/pipe_dp.py::compute_exact_pipeline_summary` | `TEST-011` | `Verified` |
+| `FR-008` | `P1` | `G-002` | `ADR-008` (4단계 전선 포맷 DAG 비트마스크 DP 경로 산출기) | `scripts/pipe_dp.py::compute_exact_pipeline_summary` | `TEST-011`, `TEST-012` | `Verified` |
 | `NFR-001` | `P0` | `G-001` | `ADR-002` (외부 패키지 0건 정적 AST 검사) | `scripts/site_data.py`, `scripts/build_site.py` | `TEST-002` | `Verified` |
 | `NFR-002` | `P0` | `G-003` | `ADR-006` (`OWASP ASVS v5.0` CSP·무-`innerHTML`) | `docs/index.html`, `docs/app.js` | `TEST-010` | `Verified` |
 | `NFR-003` | `P1` | `G-001` | `ADR-001` (`AE-05` 결정론적 정렬 및 직렬화) | `scripts/site_data.py::build_showcase_dataset` | `TEST-003` | `Verified` |

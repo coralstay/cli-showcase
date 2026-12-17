@@ -3,12 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none';">
   <title>이러한 명령줄 도구로 인공지능이 할 수 있는 일들 — coralstay cli-showcase</title>
-  <meta name="description" content="단일 정본 카탈로그(76종), 파이프 전용 통신(AE-09), 9대 블랙박스 계약(CLI-01~CLI-09)으로 인공지능 에이전트가 수행하는 결정론적 자동화 실측 쇼케이스">
+  <meta name="description" content="단일 정본 카탈로그, 파이프 전용 통신(AE-09), 9대 블랙박스 계약(CLI-01~CLI-09)과 전선 포맷 기반 비트마스크 동적 계획법으로 검증한 인공지능 에이전트 결정론적 자동화 실측 쇼케이스">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#top">본문으로 바로가기</a>
+
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="#top">
@@ -16,13 +18,13 @@
         <span class="brand-text">coralstay / cli-showcase</span>
       </a>
       <nav class="site-nav" aria-label="주요 섹션">
-        <a href="#scenarios">실행 GIF 6종</a>
-        <a href="#dp-explorer">DP 전체 경로 (7,249)</a>
-        <a href="#catalog">3계층 도구 76종</a>
+        <a href="#scenarios">실행 GIF <span id="nav-scenarios">6</span>종</a>
+        <a href="#dp-explorer">동적 계획법 경로 (<span id="nav-dp-total">...</span>)</a>
+        <a href="#catalog">3계층 도구 <span id="nav-cmd-total">...</span>종</a>
         <a href="#pipe-matrix">파이프 호환성</a>
         <a href="#standards">공학 표준</a>
       </nav>
-      <button type="button" id="theme-toggle" class="btn-ghost" aria-label="테마 전환">라이트 모드</button>
+      <button type="button" id="theme-toggle" class="btn-ghost" aria-label="색상 테마 전환">라이트 모드</button>
     </div>
   </header>
 
@@ -39,24 +41,24 @@
 
         <div class="kpi-grid" id="kpi-grid" aria-label="워크스페이스 명령줄 도구 요약 지표">
           <div class="kpi-card">
-            <span class="kpi-value" id="kpi-self">17</span>
+            <span class="kpi-value" id="kpi-self">-</span>
             <span class="kpi-label">자체 제작 도구 (github-repo)</span>
           </div>
           <div class="kpi-card">
-            <span class="kpi-value" id="kpi-oss">39</span>
+            <span class="kpi-value" id="kpi-oss">-</span>
             <span class="kpi-label">외부 고정 도구 (oss-bundle)</span>
           </div>
           <div class="kpi-card">
-            <span class="kpi-value" id="kpi-builtin">20</span>
+            <span class="kpi-value" id="kpi-builtin">-</span>
             <span class="kpi-label">운영체제 기본 도구 (os-builtin)</span>
           </div>
           <div class="kpi-card kpi-accent">
-            <span class="kpi-value" id="kpi-dp-self">6,189</span>
-            <span class="kpi-label">자체 도구 포함 DP 유효 경로 (전체 7,249)</span>
+            <span class="kpi-value" id="kpi-dp-self">-</span>
+            <span class="kpi-label">자체 도구 포함 유효 경로 (전체 <span id="kpi-dp-total">-</span>)</span>
           </div>
           <div class="kpi-card kpi-accent">
             <span class="kpi-value" id="kpi-audit">CLI-01~09</span>
-            <span class="kpi-label">17종 전수 153/153 블랙박스 통과</span>
+            <span class="kpi-label" id="kpi-audit-summary">자체 도구 전수 블랙박스 통과</span>
           </div>
         </div>
 
@@ -85,24 +87,27 @@
     <section id="scenarios" class="section">
       <div class="container">
         <div class="section-head">
-          <h2>실전 자동화 시나리오 6종 (실제 터미널 실행 화면)</h2>
+          <h2>실전 자동화 시나리오 <span id="heading-scenarios">6</span>종 (실제 터미널 실행 화면)</h2>
           <p>
             모든 움직이는 이미지(<code>GIF</code>)는 선언형 녹화 스크립트(<code>tapes/*.tape</code>)로
             로컬 워크스페이스에서 실제 도구를 실행해 자동 생성했습니다. 이미지를 누르면 원본 해상도로 확대됩니다.
           </p>
         </div>
-        <div id="scenario-grid" class="scenario-grid" aria-live="polite"></div>
+        <div id="scenario-grid" class="scenario-grid"></div>
       </div>
     </section>
 
     <section id="dp-explorer" class="section section-alt">
       <div class="container">
         <div class="section-head">
-          <h2>다이나믹 프로그래밍 전체 파이프 경로 탐색기 (4단계 시맨틱 DAG)</h2>
+          <h2>비트마스크 동적 계획법 전체 파이프 경로 탐색기 (4단계 전선 포맷 DAG)</h2>
           <p>
-            76종 도구를 11종 정밀 파이프 타입과 4단계 단방향 비순환 그래프(원천 생성 → 필터·추출 → 검증·계획·빌드 → 집계·요약)로
-            구성하고, 3비트 계층 비트마스크(<code>자체 제작 / 외부 고정 / 운영체제 기본</code>) 다이나믹 프로그래밍으로
-            동일 명령 반복 없는 <strong>모든 유효 파이프 경로</strong>를 산출했습니다.
+            전체 <span id="dp-desc-total">-</span>종 도구 중 파이프 합성 대상
+            <strong><span id="dp-desc-modeled">-</span>종</strong>을
+            <strong><span id="dp-desc-wire-types">-</span>종 전선 포맷·시맨틱 타입</strong>과
+            타입 보존 4단계 단방향 비순환 그래프(원천 생성 → 필터·추출 → 검증·계획·빌드 → 집계·요약)로 구성하고,
+            상향식 비트마스크 동적 계획법으로 중복 <code>0건</code>·형식 불일치 <code>0건</code>의
+            <strong>모든 유효 파이프 경로</strong>를 산출했습니다.
           </p>
         </div>
 
@@ -110,7 +115,7 @@
           <table class="catalog-table dp-summary-table">
             <thead>
               <tr>
-                <th>계층 조합 (클릭해 바로 필터)</th>
+                <th>계층 조합 (클릭 또는 Enter로 필터)</th>
                 <th>전체 경로</th>
                 <th>경량 · 즉시 실행</th>
                 <th>무거운 빌드·스캔·쓰기</th>
@@ -123,6 +128,14 @@
           </table>
         </div>
 
+        <details class="sample-details dp-unmodeled-box">
+          <summary>파이프 합성에서 의도적으로 제외한 비파이프·대화형·셸 내장 도구 <span id="dp-desc-unmodeled">-</span>종 보기</summary>
+          <p class="table-footnote">
+            전체 카탈로그 <span id="dp-unmodeled-total-ref">-</span>종 = 파이프 모델링 <span id="dp-unmodeled-modeled-ref">-</span>종 + 비파이프·대화형 분류 <span id="dp-unmodeled-excl-ref">-</span>종 (누락 0건).
+          </p>
+          <ul id="dp-unmodeled-list" class="unmodeled-list"></ul>
+        </details>
+
         <h3 class="sub-heading dp-sub-heading">무거운 빌드 · 보안 스캔 · 인프라 · 실커널 대표 시나리오 6종</h3>
         <p class="dp-sub-desc">
           디스크 쓰기·외부 렌더러 빌드·전체 취약점 스캔·커널 프로브 부착이 수반되는 무거운 파이프라인은
@@ -130,16 +143,16 @@
         </p>
         <div id="heavy-grid" class="heavy-grid"></div>
 
-        <h3 class="sub-heading dp-sub-heading">전체 유효 파이프 경로 실시간 전수 목록</h3>
-        <div class="dp-controls">
+        <h3 class="sub-heading dp-sub-heading" id="dp-list-anchor">전체 유효 파이프 경로 실시간 전수 목록</h3>
+        <div class="dp-controls" id="dp-controls">
           <div class="filter-pills" id="dp-tier-pills" role="group" aria-label="계층 조합 필터">
-            <button type="button" class="pill active" data-tier="self-anchored">자체 포함 전체</button>
-            <button type="button" class="pill" data-tier="self">자체 제작 단독</button>
-            <button type="button" class="pill" data-tier="self+oss">자체 + 외부 고정</button>
-            <button type="button" class="pill" data-tier="self+builtin">자체 + 운영체제 기본</button>
-            <button type="button" class="pill" data-tier="self+oss+builtin">자체 + 외부 + 운영체제</button>
-            <button type="button" class="pill" data-tier="external-only">외부·기본 전용</button>
-            <button type="button" class="pill" data-tier="all">전체 7,249</button>
+            <button type="button" class="pill active" data-tier="self-anchored" aria-pressed="true">자체 포함 전체</button>
+            <button type="button" class="pill" data-tier="self" aria-pressed="false">자체 제작 단독</button>
+            <button type="button" class="pill" data-tier="self+oss" aria-pressed="false">자체 + 외부 고정</button>
+            <button type="button" class="pill" data-tier="self+builtin" aria-pressed="false">자체 + 운영체제 기본</button>
+            <button type="button" class="pill" data-tier="self+oss+builtin" aria-pressed="false">자체 + 외부 + 운영체제</button>
+            <button type="button" class="pill" data-tier="external-only" aria-pressed="false">외부·기본 전용</button>
+            <button type="button" class="pill" data-tier="all" aria-pressed="false">전체 (<span id="dp-pill-all-count">-</span>)</button>
           </div>
           <div class="dp-sub-controls">
             <label class="dp-select-label">
@@ -166,8 +179,8 @@
           </div>
         </div>
 
-        <div class="dp-pager-bar">
-          <span id="dp-match-status" class="table-footnote"></span>
+        <div class="dp-pager-bar" id="dp-pager-top">
+          <span id="dp-match-status" class="table-footnote" aria-live="polite"></span>
           <div class="dp-pager-actions">
             <button type="button" id="dp-prev-page" class="btn-ghost">이전 50건</button>
             <span id="dp-page-indicator" class="table-footnote"></span>
@@ -175,7 +188,16 @@
           </div>
         </div>
 
-        <div id="dp-path-list" class="dp-path-list" aria-live="polite"></div>
+        <div id="dp-path-list" class="dp-path-list"></div>
+
+        <div class="dp-pager-bar dp-pager-bottom">
+          <span id="dp-match-status-bottom" class="table-footnote"></span>
+          <div class="dp-pager-actions">
+            <button type="button" id="dp-prev-page-bottom" class="btn-ghost">이전 50건</button>
+            <span id="dp-page-indicator-bottom" class="table-footnote"></span>
+            <button type="button" id="dp-next-page-bottom" class="btn-ghost">다음 50건</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -191,10 +213,10 @@
 
         <div class="catalog-controls">
           <div class="filter-pills" role="group" aria-label="계층 필터">
-            <button type="button" class="pill active" data-kind="all">전체 (<span id="count-all">76</span>)</button>
-            <button type="button" class="pill" data-kind="self">자체 제작 (<span id="count-self">17</span>)</button>
-            <button type="button" class="pill" data-kind="oss">외부 고정 (<span id="count-oss">39</span>)</button>
-            <button type="button" class="pill" data-kind="builtin">운영체제 기본 (<span id="count-builtin">20</span>)</button>
+            <button type="button" class="pill active" data-kind="all" aria-pressed="true">전체 (<span id="count-all">-</span>)</button>
+            <button type="button" class="pill" data-kind="self" aria-pressed="false">자체 제작 (<span id="count-self">-</span>)</button>
+            <button type="button" class="pill" data-kind="oss" aria-pressed="false">외부 고정 (<span id="count-oss">-</span>)</button>
+            <button type="button" class="pill" data-kind="builtin" aria-pressed="false">운영체제 기본 (<span id="count-builtin">-</span>)</button>
           </div>
           <label class="search-box">
             <span class="sr-only">명령어·도메인·설명 검색</span>
@@ -217,7 +239,7 @@
             <tbody id="catalog-tbody"></tbody>
           </table>
         </div>
-        <p id="catalog-status" class="table-footnote"></p>
+        <p id="catalog-status" class="table-footnote" aria-live="polite"></p>
       </div>
     </section>
 
@@ -240,7 +262,7 @@
       <div class="container">
         <div class="section-head">
           <h2>적용 공학 표준 및 결정론적 품질 게이트</h2>
-          <p>이 쇼케이스와 17종 자체 명령줄 도구는 아래 국제·업계 표준과 자동 검증 게이트를 통과하도록 구성했습니다.</p>
+          <p>이 쇼케이스와 자체 제작 명령줄 도구 전수는 아래 국제·업계 표준과 자동 검증 게이트를 통과하도록 구성했습니다.</p>
         </div>
         <div class="standards-grid">
           <article class="std-card">
@@ -282,7 +304,7 @@
     </div>
   </footer>
 
-  <dialog id="gif-lightbox" class="lightbox" aria-label="실행 화면 확대 보기">
+  <dialog id="gif-lightbox" class="lightbox" aria-labelledby="lightbox-title">
     <div class="lightbox-head">
       <strong id="lightbox-title"></strong>
       <button type="button" id="lightbox-close" class="btn-ghost">닫기</button>

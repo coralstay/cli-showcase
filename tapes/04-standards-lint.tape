@@ -11,16 +11,16 @@ Enter
 Sleep 400ms
 Show
 
-Type "# 1. Query engineering standards (PMBOK 8th, SWEBOK V4, ISO 29119, OWASP ASVS)"
+Type "# 1. Stream engineering standard docs into source-header status (file count)"
 Enter
 Sleep 250ms
-Type "eng-standards list --json | jq '{tool, count: .summary.count, docs: [.items[].id]}'"
+Type "eng-standards list --format ndjson | source-header status --from-stdin --json | jq '{tool, command, verdict, files_checked: .summary.total, sample: [.items[:3][] | {path, status}]}'"
 Enter
-Sleep 2200ms
+Sleep 2600ms
 
-Type "# 2. Pipe NDJSON paths straight into source-header linter"
+Type "# 2. Strict 4-section header lint across all 8 standards documents"
 Enter
 Sleep 250ms
-Type "eng-standards list --format ndjson | source-header lint --from-stdin --json | jq '{tool, command, verdict, summary}'"
+Type "eng-standards list --format ndjson | source-header lint --from-stdin --strict --json | jq '{tool, command, verdict, summary}'"
 Enter
-Sleep 3500ms
+Sleep 3200ms
