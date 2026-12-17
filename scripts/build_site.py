@@ -70,7 +70,7 @@ Options:
   --catalog PATH             bin-cli-catalog.json 단일 정본 경로 지정
   --docs-dir PATH            정적 웹페이지 출력 디렉터리 (기본값: docs)
   --samples PATH             캡처된 시나리오 실측 출력 JSON 캐시 파일
-  --capture-samples          6개 시나리오 파이프를 실제 실행해 실측 출력을 갱신
+  --capture-samples          16개 시나리오 파이프를 실제 실행해 실측 출력을 갱신
   --dry-run                  파일을 쓰지 않고 생성 예정 요약만 출력
   --check                    docs/ 정적 사이트·GIF 자산·OWASP ASVS 보안 무결성 검증
   --strict                   명세 문서 경로 유출·DP 그래프 드리프트까지 엄격 검증
@@ -108,7 +108,8 @@ def _emit_envelope(
     output_format: str,
 ) -> None:
     if output_format == "ndjson":
-        for item in items:
+        records = items if items else [summary]
+        for item in records:
             record = {
                 "schema_version": SCHEMA_VERSION,
                 "tool": "build-site",
@@ -145,6 +146,7 @@ def _atomic_write_text(target_path: Path, content: str) -> None:
             handle.write(content)
             handle.flush()
             os.fsync(handle.fileno())
+        os.chmod(temp_name, 0o644)
         os.replace(temp_name, target_path)
     except BaseException:
         if temp_name and os.path.exists(temp_name):
@@ -152,16 +154,35 @@ def _atomic_write_text(target_path: Path, content: str) -> None:
         raise
 
 
+def _build_capture_shell_script(command_text: str) -> str:
+    return (
+        f"{command_text}\n"
+        '__pipe_statuses=("${PIPESTATUS[@]}")\n'
+        '__last_index=$(( ${#__pipe_statuses[@]} - 1 ))\n'
+        '__last_status="${__pipe_statuses[$__last_index]}"\n'
+        'if [ "$__last_status" -ne 0 ]; then exit "$__last_status"; fi\n'
+        'for __stage_status in "${__pipe_statuses[@]}"; do\n'
+        '  if [ "$__stage_status" -ne 0 ] && [ "$__stage_status" -ne 141 ]; then exit "$__stage_status"; fi\n'
+        "done\n"
+        "exit 0\n"
+    )
+
+
 def _capture_live_samples(workspace_root: Path) -> dict[str, str]:
     environment = dict(os.environ)
     environment["PATH"] = f"{workspace_root / 'bin'}:{environment.get('PATH', '')}"
     environment["NO_COLOR"] = "1"
     environment["PYTHONDONTWRITEBYTECODE"] = "1"
+    environment["LC_ALL"] = "C"
+    environment["TZ"] = "UTC"
+    environment["COLUMNS"] = "80"
+    environment["PYTHONHASHSEED"] = "0"
     captured: dict[str, str] = {}
     for scenario in SCENARIO_DEFINITIONS:
+        shell_script = _build_capture_shell_script(str(scenario["command"]))
         try:
             completed = subprocess.run(
-                ["/bin/bash", "-o", "pipefail", "-c", str(scenario["command"])],
+                ["/bin/bash", "-c", shell_script],
                 cwd=str(workspace_root),
                 env=environment,
                 capture_output=True,
@@ -171,8 +192,8 @@ def _capture_live_samples(workspace_root: Path) -> dict[str, str]:
             )
         except subprocess.TimeoutExpired as timeout_error:
             raise RuntimeError(f"Scenario {scenario['id']} capture timed out after {DEFAULT_CAPTURE_TIMEOUT}s") from timeout_error
-        stdout_text = completed.stdout.strip()
-        if completed.returncode != 0 or not stdout_text:
+        stdout_text = completed.stdout.rstrip()
+        if completed.returncode != 0 or not stdout_text.strip() or completed.stderr.strip():
             detail = completed.stderr.strip() or "empty stdout"
             raise RuntimeError(f"Scenario {scenario['id']} capture failed (exit={completed.returncode}): {detail}")
         captured[str(scenario["id"])] = sanitize_public_text(stdout_text)
@@ -186,7 +207,10 @@ def _load_or_capture_samples(samples_path: Path, capture_live: bool, dry_run: bo
             _atomic_write_text(samples_path, json.dumps(captured, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
         return captured
     if samples_path.is_file():
-        loaded = json.loads(samples_path.read_text(encoding="utf-8"))
+        try:
+            loaded = json.loads(samples_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as decode_error:
+            raise ValueError(f"Invalid samples JSON: {decode_error.msg}") from decode_error
         if isinstance(loaded, dict):
             return {str(key): str(entry) for key, entry in loaded.items()}
     return {}
@@ -205,9 +229,17 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--strict", action="store_true")
-    parser.add_argument("--format", choices=("text", "json", "ndjson"), default="text", dest="output_format")
+    parser.add_argument("--format", choices=("text", "json", "ndjson"), default=None, dest="output_format")
     parser.add_argument("--json", action="store_true", dest="json_flag")
     return parser
+
+
+def _resolve_output_format(parsed: argparse.Namespace) -> str:
+    if parsed.json_flag and parsed.output_format is not None and parsed.output_format != "json":
+        raise ValueError(f"Conflicting options: --json cannot be combined with --format {parsed.output_format}")
+    if parsed.json_flag:
+        return "json"
+    return str(parsed.output_format) if parsed.output_format is not None else "text"
 
 
 def _run_check(parsed: argparse.Namespace, output_format: str) -> int:
@@ -270,7 +302,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(_HELP_TEXT.rstrip())
             sys.stdout.flush()
             return 0
-        output_format = "json" if parsed.json_flag else parsed.output_format
+        output_format = _resolve_output_format(parsed)
         exit_code = _run_check(parsed, output_format) if parsed.check else _run_build(parsed, output_format)
         sys.stdout.flush()
         return exit_code
@@ -287,7 +319,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     except ValueError as input_error:
         print(f"build-site: error: {input_error}", file=sys.stderr)
         return 2
-    except RuntimeError as runtime_error:
+    except (OSError, RuntimeError) as runtime_error:
         print(f"build-site: error: {runtime_error}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:

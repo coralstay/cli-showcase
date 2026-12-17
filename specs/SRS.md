@@ -38,9 +38,9 @@ updated_date: '2026-12-17'
 | `FR-003` | `P0` | `Event-Driven` | 사용자가 `--check` 옵션을 지정해 `build_site.py`를 실행할 때, `build_site.py`는 `docs/index.html`, `docs/data.json`, 16종 `GIF` 파일 존재 여부, 카탈로그 도구 수 일치 여부를 반드시 검증해야 한다. | `G-002` | `TEST-005` |
 | `FR-004` | `P0` | `Unwanted-Behavior` | 만약 필수 `GIF` 파일이 누락되거나 `docs/data.json`에 로컬 사용자 절대 경로가 포함되면, `build_site.py --check`는 실패 항목을 보고하고 종료 코드 `1`로 반드시 종료해야 한다. | `G-003` | `TEST-006` |
 | `FR-005` | `P0` | `Ubiquitous` | `build_site.py`는 항상 수집된 실측 명령 출력과 경로 문자열에서 로컬 홈 디렉터리 경로(`/Users/<user>`)를 `~` 표기로 반드시 치환해야 한다. | `G-003` | `TEST-007` |
-| `FR-006` | `P1` | `Ubiquitous` | 정적 웹페이지(`docs/index.html`, `docs/app.js`)는 항상 16개 실전 시나리오 `GIF` 카드, 파이프 명령어 복사 기능, 3계층 76종 도구 검색·필터, 파이프 호환성 매트릭스를 반드시 렌더링해야 한다. | `G-002` | `TEST-008` |
+| `FR-006` | `P1` | `Ubiquitous` | 정적 웹페이지(`docs/index.html`, `docs/app.js`)는 항상 16개 실전 시나리오 `GIF` 카드, 파이프 명령어 복사 기능, 3계층 76종 도구 검색·필터, 파이프 호환성 매트릭스를 반드시 렌더링해야 한다. | `G-002` | `TEST-008`, `TEST-012` |
 | `FR-007` | `P0` | `Unwanted-Behavior` | 만약 하류 표준 출력 파이프가 닫히면, `build_site.py`는 표준 오류에 트레이스백을 남기지 않고 종료 코드 `141`로 반드시 종료해야 한다. | `G-003` | `TEST-009` |
-| `FR-008` | `P1` | `Ubiquitous` | `pipe_dp.py`는 항상 전선 포맷·타입 보존 4단계 단방향 비순환 그래프에서 상향식 비트마스크 동적 계획법으로 3비트 계층 조합(`self`, `self+oss`, `self+builtin`, `self+oss+builtin`)별·경량/무거움별 중복 `0건`의 유효 파이프 경로 수를 반드시 산출해야 한다. | `G-002` | `TEST-011` |
+| `FR-008` | `P1` | `Ubiquitous` | `pipe_dp.py`는 항상 전선 포맷·타입 보존 4단계 단방향 비순환 그래프에서 상향식 비트마스크 동적 계획법으로 3비트 계층 조합(`self`, `self+oss`, `self+builtin`, `self+oss+builtin`)별·경량/무거움별 중복 `0건`의 유효 파이프 경로 수를 반드시 산출해야 한다. | `G-002` | `TEST-011`, `TEST-012` |
 
 ---
 
@@ -48,7 +48,7 @@ updated_date: '2026-12-17'
 
 | ID | 우선순위 | 품질 속성 (`ISO 25010`) | 정량 요구사항 명세 (수치 · 단위 필수) | 상위 목표 | 검증 식별자 (`Verify`) |
 | :---: | :---: | :---: | :--- | :---: | :--- |
-| `NFR-001` | `P0` | 이식성 · 의존성 | `build_site.py`와 `site_data.py`는 항상 외부 서드파티 Python 패키지 `0개`, 표준 라이브러리만으로 반드시 동작해야 한다. | `G-001` | `TEST-002` |
+| `NFR-001` | `P0` | 이식성 · 의존성 | `build_site.py`, `site_data.py`, `pipe_dp.py`, `scenarios.py`는 항상 외부 서드파티 Python 패키지 `0개`, 표준 라이브러리만으로 반드시 동작해야 한다. | `G-001` | `TEST-002` |
 | `NFR-002` | `P0` | 보안성 (`OWASP ASVS`) | 정적 웹페이지(`docs/index.html`, `docs/app.js`, `docs/styles.css`)는 항상 유효한 `<meta http-equiv="Content-Security-Policy">` 태그 `1개`를 포함하고 `innerHTML`·동적 코드 실행 호출 `0건`, 외부 자원 요청 `0건`을 반드시 유지해야 한다. | `G-003` | `TEST-010` |
 | `NFR-003` | `P1` | 신뢰성 · 결정론 | 동일한 카탈로그와 샘플 입력에 대해 `build_site.py`를 `2회` 연속 실행할 때, 생성된 `docs/data.json`은 바이트 단위로 `100%` 동일해야 한다. | `G-001` | `TEST-003` |
 | `NFR-004` | `P1` | 성능 · 용량 | 16개 시나리오 `GIF` 자산은 항상 각각 `4 MiB` 이하의 파일 크기를 반드시 유지해야 한다. | `G-002` | `TEST-005` |

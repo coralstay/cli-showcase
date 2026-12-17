@@ -179,7 +179,7 @@ def _stage0_self_vertices() -> list[PipeVertex]:
         PipeVertex("s0:central-docs-collect", "central-docs", "self", 0, (), ("ae01-envelope:json",), True, "scan", "central-docs --json", "전 워크스페이스 문서·프롬프트 일괄 수집"),
         PipeVertex("s0:krayctl-proto-json", "krayctl", "self", 0, (), ("ae01-envelope:json",), False, "light", "krayctl proto list --json", "eBPF 22종 프로토콜 분석기 목록 JSON 조회"),
         PipeVertex("s0:krayctl-proto-ndjson", "krayctl", "self", 0, (), ("ae01-record:ndjson",), False, "light", "krayctl proto list --format ndjson", "eBPF 22종 프로토콜 분석기 NDJSON 스트리밍"),
-        PipeVertex("s0:krayctl-trace", "krayctl", "self", 0, (), ("ae01-envelope:json",), True, "kernel", "krayctl trace --json", "실커널 eBPF 패킷·함수 나노초 지연 추적"),
+        PipeVertex("s0:krayctl-trace", "krayctl", "self", 0, (), ("oss-stream:ndjson",), True, "kernel", "krayctl trace --json", "실커널 eBPF 패킷·함수 나노초 지연 추적"),
         PipeVertex("s0:git-commit-tool", "git-commit-tool", "self", 0, (), ("ae01-envelope:json",), False, "light", "git-commit-tool status --json cli-showcase", "커밋 훅 설치 상태 JSON 점검"),
         PipeVertex("s0:agile-hooks-json", "agile-hooks-install", "self", 0, (), ("ae01-envelope:json",), False, "light", "agile-hooks-install --doctor --json", "애자일·TDD 훅 진단 상태 JSON 점검"),
         PipeVertex("s0:agile-hooks-ndjson", "agile-hooks-install", "self", 0, (), ("ae01-record:ndjson",), False, "light", "agile-hooks-install --doctor --format ndjson", "애자일·TDD 훅 진단 항목 NDJSON 스트리밍"),
@@ -210,7 +210,7 @@ def _stage0_external_vertices() -> list[PipeVertex]:
         PipeVertex("s0:find-srs", "find", "builtin", 0, (), ("srs-path:lines",), False, "light", "find cli-showcase/specs -name 'SRS.md'", "요구사항 명세서(SRS) 파일 경로 탐색"),
         PipeVertex("s0:find-src", "find", "builtin", 0, (), ("header-path:lines",), False, "light", "find cli-showcase/scripts -name '*.py'", "Python 소스 파일 경로 트리 탐색"),
         PipeVertex("s0:find-dia", "find", "builtin", 0, (), ("dia-path:lines",), False, "light", "find coralstay-software-factory/design -name '*.dot'", "다이어그램 원본(.dot) 경로 탐색"),
-        PipeVertex("s0:git-log", "git", "builtin", 0, (), ("text-report:lines",), False, "light", "git -C cli-showcase log -n 10 --oneline", "최근 커밋 이력 요약 스트림 조회"),
+        PipeVertex("s0:git-log", "git", "builtin", 0, (), ("text-report:lines",), False, "light", "git -c log.mailmap=false -C cli-showcase log -n 10 --oneline", "최근 커밋 이력 요약 스트림 조회"),
         PipeVertex("s0:cat-srs", "cat", "builtin", 0, (), ("srs-doc:md",), False, "light", "cat cli-showcase/specs/SRS.md", "요구사항 명세서 원문 스트리밍"),
         PipeVertex("s0:cat-py", "cat", "builtin", 0, (), ("py-src:text",), False, "light", "cat cli-showcase/scripts/build_site.py", "Python 소스 원문 스트리밍"),
         PipeVertex("s0:cat-sh", "cat", "builtin", 0, (), ("sh-src:text",), False, "light", "cat dev-tools/dev-toolchain/install.sh", "POSIX 셸 스크립트 원문 스트리밍"),
@@ -223,8 +223,6 @@ def _stage0_external_vertices() -> list[PipeVertex]:
 
 def _stage1_self_and_oss_vertices() -> list[PipeVertex]:
     catalog_show_map = (
-        ("self-tool-list:ae01-json", ("self-tool-list:ae01-json", "ae01-envelope:json")),
-        ("self-tool-list:ndjson", ("self-tool-list:ae01-json", "ae01-envelope:json")),
         ("self-tool-list:lines", ("self-tool-list:ae01-json", "ae01-envelope:json")),
         ("all-tool-list:ae01-json", ("all-tool-list:ae01-json", "ae01-envelope:json")),
         ("all-tool-list:lines", ("all-tool-list:ae01-json", "ae01-envelope:json")),
@@ -239,8 +237,8 @@ def _stage1_self_and_oss_vertices() -> list[PipeVertex]:
     fzf_types = ("self-tool-list:lines", "all-tool-list:lines", "task-list:lines", "srs-path:lines", "header-path:lines", "dia-path:lines")
     return [
         PipeVertex("s1:cli-catalog-show", "cli-catalog", "self", 1, tuple(key for key, _ in catalog_show_map), ("self-tool-list:ae01-json", "all-tool-list:ae01-json", "ae01-envelope:json"), False, "light", "cli-catalog show --from-stdin --json", "명령별 규격·파이프 메타데이터 보강", type_map=catalog_show_map),
-        PipeVertex("s1:jq-extract-paths", "jq", "oss", 1, ("srs-path:ndjson", "header-path:ndjson", "dia-path:ndjson"), _PATH_LINE_TYPES, False, "light", "jq -r '.path // empty'", "NDJSON 레코드에서 파일 경로 줄 추출", type_map=jq_path_map),
-        PipeVertex("s1:jq-extract-tools", "jq", "oss", 1, ("self-tool-list:ae01-json", "self-tool-list:ndjson", "all-tool-list:ae01-json"), ("self-tool-list:lines", "all-tool-list:lines"), False, "light", "jq -r '.items[]?.cmd // .items[]?.name // .cmd // empty'", "JSON/NDJSON에서 명령 이름 줄 추출", type_map=jq_tool_map),
+        PipeVertex("s1:jq-extract-paths", "jq", "oss", 1, ("srs-path:ndjson", "header-path:ndjson", "dia-path:ndjson"), _PATH_LINE_TYPES, False, "light", "jq -r '.source // .path // empty'", "NDJSON 레코드에서 파일 경로 줄 추출", type_map=jq_path_map),
+        PipeVertex("s1:jq-extract-tools", "jq", "oss", 1, ("self-tool-list:ae01-json", "self-tool-list:ndjson", "all-tool-list:ae01-json"), ("self-tool-list:lines", "all-tool-list:lines"), False, "light", "jq -r '(.items[]? | select(.provider != \"prereq\") | (.cmd // .name)) // .cmd // empty'", "JSON/NDJSON에서 명령 이름 줄 추출", type_map=jq_tool_map),
         PipeVertex("s1:jq-extract-tasks", "jq", "oss", 1, ("task-list:ae01-json", "task-list:ndjson"), ("task-list:lines",), False, "light", "jq -r '.items[]?.id // .id // empty'", "JSON/NDJSON에서 태스크 식별자 줄 추출", type_map=jq_task_map),
         PipeVertex("s1:yq-yaml", "yq", "oss", 1, ("ae01-envelope:json", "oss-obj:json", "oss-arr:json"), ("generic-doc:yaml",), False, "light", "yq -P", "단일 JSON 문서를 읽기 전용 YAML로 변환"),
         PipeVertex("s1:fzf-pick", "fzf", "oss", 1, fzf_types, fzf_types, True, "interactive", "fzf --multi", "대화형 퍼지 필터로 대상 선별", preserves_type=True),
@@ -262,22 +260,22 @@ def _stage1_builtin_vertices() -> list[PipeVertex]:
 
 
 def _stage2_self_vertices() -> list[PipeVertex]:
-    header_inputs = ("header-path:ndjson", "header-path:lines", "header-path:lines-sorted", "srs-path:ndjson", "srs-path:lines", "srs-path:lines-sorted")
+    header_inputs = ("header-path:ndjson", "header-path:lines", "header-path:lines-sorted", "srs-path:lines", "srs-path:lines-sorted")
     return [
-        PipeVertex("s2:cli-audit", "cli-audit", "self", 2, ("self-tool-list:ae01-json", "self-tool-list:ndjson", "self-tool-list:lines", "self-tool-list:lines-sorted"), ("ae01-envelope:json",), False, "light", "cli-audit --from-stdin --jobs 4 --help-contract --broken-pipe --strict --json", "자체 17종 CLI-01~CLI-09 병렬 블랙박스 계약 감사"),
+        PipeVertex("s2:cli-audit", "cli-audit", "self", 2, ("self-tool-list:ae01-json", "self-tool-list:ndjson", "self-tool-list:lines", "self-tool-list:lines-sorted"), ("ae01-envelope:json",), False, "light", "cli-audit --from-stdin --jobs 4 --timeout 15 --help-contract --broken-pipe --strict --json", "자체 17종 CLI-01~CLI-09 병렬 블랙박스 계약 감사"),
         PipeVertex("s2:agent-orchestrator-plan", "agent-orchestrator", "self", 2, ("task-list:ae01-json", "task-list:ndjson", "task-list:lines", "task-list:lines-sorted"), ("task-list:ae01-json", "ae01-envelope:json"), False, "light", "agent-orchestrator plan --from-stdin --json", "Java 25 오케스트레이터 실행 계획 산출"),
         PipeVertex("s2:req-lint-paths", "req-lint", "self", 2, ("srs-path:ndjson", "srs-path:lines", "srs-path:lines-sorted"), ("ae01-envelope:json",), False, "light", "req-lint check --from-stdin --strict --json", "ISO/IEC/IEEE 29148 EARS 요구사항 경로 일괄 린트"),
         PipeVertex("s2:req-lint-doc", "req-lint", "self", 2, ("srs-doc:md",), ("ae01-envelope:json",), False, "light", "req-lint check - --strict --json", "표준 입력 요구사항 마크다운 원문 직접 린트"),
         PipeVertex("s2:source-header-status", "source-header", "self", 2, header_inputs, ("ae01-envelope:json",), False, "light", "source-header status --from-stdin --json", "YAML 머리말 메타데이터·파일 건수 집계"),
         PipeVertex("s2:source-header-lint", "source-header", "self", 2, header_inputs, ("ae01-envelope:json",), False, "light", "source-header lint --from-stdin --json", "YAML 머리말 및 4절 주석 규격 검사"),
-        PipeVertex("s2:build-diagrams-dry", "build-diagrams", "self", 2, ("dia-path:ndjson", "dia-path:lines", "dia-path:lines-sorted"), ("ae01-envelope:json",), False, "light", "build-diagrams --from-stdin --dry-run --json", "다이어그램 렌더링 계획 미리보기"),
-        PipeVertex("s2:build-diagrams-render", "build-diagrams", "self", 2, ("dia-path:ndjson", "dia-path:lines", "dia-path:lines-sorted"), ("ae01-envelope:json",), True, "build", "build-diagrams --from-stdin --json", "Graphviz/Mermaid SVG 실제 렌더링 빌드"),
+        PipeVertex("s2:build-diagrams-dry", "build-diagrams", "self", 2, ("dia-path:lines", "dia-path:lines-sorted"), ("ae01-envelope:json",), False, "light", "build-diagrams --from-stdin --dry-run --json", "다이어그램 렌더링 계획 미리보기"),
+        PipeVertex("s2:build-diagrams-render", "build-diagrams", "self", 2, ("dia-path:lines", "dia-path:lines-sorted"), ("ae01-envelope:json",), True, "build", "build-diagrams --from-stdin --json", "Graphviz/Mermaid SVG 실제 렌더링 빌드"),
     ]
 
 
 def _stage2_oss_vertices() -> list[PipeVertex]:
     return [
-        PipeVertex("s2:conftest", "conftest", "oss", 2, ("ae01-envelope:json", "oss-obj:json", "gha-doc:yaml", "k8s-doc:yaml"), ("oss-arr:json",), True, "scan", "conftest test -p <policy-dir> - --output json", "OPA/Rego 정책 디렉터리 기반 JSON·YAML 게이트"),
+        PipeVertex("s2:conftest", "conftest", "oss", 2, ("ae01-envelope:json", "oss-obj:json", "gha-doc:yaml", "k8s-doc:yaml"), ("oss-arr:json",), True, "scan", 'conftest test -p "$POLICY_DIR" - --output json', "OPA/Rego 정책 디렉터리 기반 JSON·YAML 게이트"),
         PipeVertex("s2:actionlint", "actionlint", "oss", 2, ("gha-doc:yaml",), ("text-report:lines",), False, "light", "actionlint -", "GitHub Actions 워크플로 정적 검사"),
         PipeVertex("s2:kubeconform", "kubeconform", "oss", 2, ("k8s-doc:yaml",), ("oss-obj:json",), False, "light", "kubeconform -output json", "Kubernetes 매니페스트 스키마 검증"),
         PipeVertex("s2:ruff-stdin", "ruff", "oss", 2, ("py-src:text",), ("oss-arr:json",), False, "light", "ruff check --output-format json -", "Python 정적 린트 JSON 배열 판정"),
@@ -354,7 +352,7 @@ HEAVY_SCENARIO_EXAMPLES: tuple[dict[str, Any], ...] = (
         "category": "대용량 수집 · 민감정보 정화",
         "tier_combo": "self+oss+builtin",
         "title": "전 워크스페이스 문서·프롬프트 일괄 수집 → 경로 확장 및 헤더 상태 집계",
-        "why_heavy": "31개 저장소와 글로벌 AI 세션 기록을 전부 스캔해 정화·인덱싱하므로 실행 시간과 디스크 쓰기 비용이 큽니다.",
+        "why_heavy": "32개 저장소와 글로벌 AI 세션 기록을 전부 스캔해 정화·인덱싱하므로 실행 시간과 디스크 쓰기 비용이 큽니다.",
         "command": "central-docs --json | jq -r '.items[]?.path // empty' | sed \"s|^~|$HOME|\" | source-header status --from-stdin --json | jq '{verdict, summary}'",
         "safety_guard": "사전 자가 테스트 실패 시 수집 중단, 배타 파일 잠금(flock) 및 원자적 스냅샷 교체 적용",
     },
@@ -364,7 +362,7 @@ HEAVY_SCENARIO_EXAMPLES: tuple[dict[str, Any], ...] = (
         "tier_combo": "oss+builtin",
         "title": "취약점 스캔(`trivy`) → OPA/Rego 정책(`conftest`) → 파이썬 릴리스 차단",
         "why_heavy": "전체 패키지 취약점 데이터베이스 조회와 파일시스템 전수 스캔이 수반되어 네트워크·디스크 I/O가 큽니다.",
-        "command": "trivy fs --format json . | conftest test -p <policy-dir> - --output json | jq '[.[] | (.failures // []) | length] | add // 0' | python3 -c 'import sys; sys.exit(1 if int(sys.stdin.read().strip() or 0) > 0 else 0)'",
+        "command": "trivy fs --format json . | conftest test -p \"$POLICY_DIR\" - --output json | jq '[.[]? | (.failures // []) | length] | add // 0' | python3 -c 'import sys; sys.exit(1 if int(sys.stdin.read().strip() or 0) > 0 else 0)'",
         "safety_guard": "읽기 전용 스캔이나 정책 위반 건수가 1건 이상이면 종료 코드 `1`로 릴리스 파이프라인을 즉시 차단",
     },
     {
@@ -373,7 +371,7 @@ HEAVY_SCENARIO_EXAMPLES: tuple[dict[str, Any], ...] = (
         "tier_combo": "oss+builtin",
         "title": "Terraform 계획 정책 검증(`conftest`) 및 클라우드 월간 비용 한도(`infracost`) 검사",
         "why_heavy": "클라우드 프로바이더 상태 비교, OPA 정책 평가 및 외부 가격 API 조회가 수반됩니다.",
-        "command": "terraform show -json tfplan | conftest test -p <policy-dir> - --output json | jq '[.[] | (.failures // []) | length] | add // 0' && infracost breakdown --path . --format json | python3 -c 'import json,sys; sys.exit(1 if float(json.load(sys.stdin).get(\"totalMonthlyCost\",0)) > 30 else 0)'",
+        "command": "terraform show -json tfplan | conftest test -p \"$POLICY_DIR\" - --output json | jq '[.[]? | (.failures // []) | length] | add // 0' | python3 -c 'import sys; sys.exit(1 if int(sys.stdin.read().strip() or 0) > 0 else 0)' && infracost breakdown --path . --format json | python3 -c 'import json,sys; sys.exit(1 if float(json.load(sys.stdin).get(\"totalMonthlyCost\") or 0) > 30 else 0)'",
         "safety_guard": "월 `$30` 비용 상한 초과 또는 OPA 정책 위반 시 `terraform apply` 진입 전 종료 코드 `1`로 자동 차단",
     },
     {
@@ -382,7 +380,7 @@ HEAVY_SCENARIO_EXAMPLES: tuple[dict[str, Any], ...] = (
         "tier_combo": "self+oss+builtin",
         "title": "실커널 eBPF 네트워크·함수 나노초 지연 추적(`krayctl`) → 지연 상한 요약",
         "why_heavy": "Linux 커널 BPF 프로브 부착(VM 권한)과 L2 XDP~L7 Uprobe 실시간 계측이 수반됩니다.",
-        "command": "krayctl trace --json | jq '{tool, verdict, spans: (.items | length), max_ns: ([.items[]?.duration_ns // 0] | max // 0)}' | head -n 50",
+        "command": "krayctl trace --json | jq -s '{spans: length, max_ns: ([.[].duration_ns // 0] | max // 0)}' | head -n 50",
         "safety_guard": "읽기 전용 프로브 추적 + `head -n 50` 컨텍스트 제한 시 `SIGPIPE(141)`로 즉시 회수",
     },
 )

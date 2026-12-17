@@ -48,8 +48,27 @@ def _run_javascript_core_parity(data_script_path: Path, app_script_path: Path) -
         "var window = {};\n"
         f"eval(readUtf8({json.dumps(str(data_script_path))}));\n"
         f"eval(readUtf8({json.dumps(str(app_script_path))}));\n"
-        "var paths = window.__CLI_SHOWCASE_INTERNAL__.enumerateAllDpPaths(window.CLI_SHOWCASE_DATA.dp.graph);\n"
-        "JSON.stringify({total: paths.length, pipelines: paths.map(function (item) { return item.pipeline; })});\n"
+        "var api = window.__CLI_SHOWCASE_INTERNAL__;\n"
+        "var paths = api.enumerateAllDpPaths(window.CLI_SHOWCASE_DATA.dp.graph);\n"
+        "var protoGraph = {\n"
+        "  vertices: [\n"
+        "    {id: 'constructor', cmd: 'a', kind: 'self', stage: 0, in_types: [], out_types: ['t'], heavy: false, snippet: 'a', role_ko: 'r', preserves_type: false},\n"
+        "    {id: 'toString', cmd: 'b', kind: 'oss', stage: 1, in_types: ['t'], out_types: [], heavy: false, snippet: 'b', role_ko: 'r', preserves_type: false}\n"
+        "  ],\n"
+        "  adjacency: {constructor: [{to: 'toString'}]}\n"
+        "};\n"
+        "var protoRes = api.enumerateAllDpPaths(protoGraph);\n"
+        "var gifAllow = api.isSafeGifPath('assets/gifs/01-catalog-audit.gif');\n"
+        "var gifBlock = api.isSafeGifPath('https://evil.example/a.gif') || api.isSafeGifPath('javascript:alert(1)');\n"
+        "JSON.stringify({\n"
+        "  total: paths.length,\n"
+        "  records: paths.map(function (item) {\n"
+        "    return {tier: item.tier, self_anchored: item.selfAnchored, length: item.length, heavy: item.heavy, commands: item.commands, pipeline: item.pipeline};\n"
+        "  }),\n"
+        "  protoCount: protoRes.length,\n"
+        "  gifAllow: gifAllow,\n"
+        "  gifBlock: gifBlock\n"
+        "});\n"
     )
     completed = subprocess.run(
         ["/usr/bin/osascript", "-l", "JavaScript", "-e", harness],
@@ -132,6 +151,10 @@ class TestPipeDynamicProgrammingAndRuntime(unittest.TestCase):
         self.assertEqual(summary["by_mask"], _count_tiers(enumerated))
         self.assertEqual(summary["light_by_mask"], _count_tiers(enumerated, heavy_filter=False))
         self.assertEqual(summary["heavy_by_mask"], _count_tiers(enumerated, heavy_filter=True))
+        expected_by_len = {str(length): {mask: 0 for mask in pipe_dp.MASK_NAMES.values()} for length in (2, 3, 4)}
+        for item in enumerated:
+            expected_by_len[str(item["length"])][str(item["tier"])] += 1
+        self.assertEqual(summary["by_length_and_mask"], expected_by_len)
         self.assertEqual(summary["by_mask"]["self"], len(summary["self_only_paths"]))
         covered_in_scenarios = {tool for item in site_data.SCENARIO_DEFINITIONS for tool in item["tools"]}
         self_commands = {entry["cmd"] for entry in catalog["commands"]}
@@ -143,7 +166,30 @@ class TestPipeDynamicProgrammingAndRuntime(unittest.TestCase):
         py_enumerated = pipe_dp.enumerate_all_valid_pipelines(vertices)
         js_result = _run_javascript_core_parity(REPO_ROOT / "docs" / "data.js", REPO_ROOT / "docs" / "app.js")
         self.assertEqual(js_result["total"], len(py_enumerated))
-        self.assertEqual(js_result["pipelines"], [item["pipeline"] for item in py_enumerated])
+        expected_records = [
+            {
+                "tier": item["tier"],
+                "self_anchored": item["self_anchored"],
+                "length": item["length"],
+                "heavy": item["heavy"],
+                "commands": item["commands"],
+                "pipeline": item["pipeline"],
+            }
+            for item in py_enumerated
+        ]
+        self.assertEqual(js_result["records"], expected_records)
+        self.assertEqual(js_result["protoCount"], 1)
+        self.assertTrue(js_result["gifAllow"])
+        self.assertFalse(js_result["gifBlock"])
+
+        # Verify capture shell wrapper accepts SIGPIPE(141) upstream with exit-0 downstream, yet fails closed on exit-1 upstream.
+        head_race_script = build_site._build_capture_shell_script("yes ok | head -n 2")
+        race_res = subprocess.run(["/bin/bash", "-c", head_race_script], capture_output=True, text=True, check=False)
+        self.assertEqual(race_res.returncode, 0)
+        self.assertEqual(race_res.stdout.splitlines(), ["ok", "ok"])
+        fail_upstream_script = build_site._build_capture_shell_script("false | cat")
+        fail_res = subprocess.run(["/bin/bash", "-c", fail_upstream_script], capture_output=True, text=True, check=False)
+        self.assertNotEqual(fail_res.returncode, 0)
 
         environment = dict(os.environ)
         environment["PATH"] = f"{build_site.DEFAULT_WORKSPACE_ROOT / 'bin'}:{environment.get('PATH', '')}"

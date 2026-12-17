@@ -16,8 +16,9 @@
   };
 
   const DP_PAGE_SIZE = 50;
-  const TIER_BIT = { self: 1, oss: 2, builtin: 4 };
-  const MASK_NAME = {
+  const SAFE_GIF_PATH_PATTERN = /^assets\/gifs\/[A-Za-z0-9._-]+\.gif$/;
+  const TIER_BIT = Object.assign(Object.create(null), { self: 1, oss: 2, builtin: 4 });
+  const MASK_NAME = Object.assign(Object.create(null), {
     1: "self",
     3: "self+oss",
     5: "self+builtin",
@@ -25,7 +26,7 @@
     2: "oss",
     4: "builtin",
     6: "oss+builtin",
-  };
+  });
   const TIER_LABELS = {
     self: "자체 제작 단독 (self)",
     "self+oss": "자체 제작 + 외부 고정 (self + oss)",
@@ -102,6 +103,10 @@
     });
   }
 
+  function isSafeGifPath(gifPath) {
+    return typeof gifPath === "string" && SAFE_GIF_PATH_PATTERN.test(gifPath);
+  }
+
   function transitionTypes(vertex, activeTypes) {
     if (!activeTypes || activeTypes.length === 0) {
       return null;
@@ -110,6 +115,9 @@
       const produced = Object.create(null);
       let matched = false;
       for (let idx = 0; idx < activeTypes.length; idx += 1) {
+        if (!Object.prototype.hasOwnProperty.call(vertex.type_map, activeTypes[idx])) {
+          continue;
+        }
         const mapped = vertex.type_map[activeTypes[idx]];
         if (Array.isArray(mapped)) {
           matched = true;
@@ -141,18 +149,29 @@
   }
 
   function enumerateAllDpPaths(graph) {
-    if (!graph || !Array.isArray(graph.vertices) || !graph.adjacency) {
+    if (!graph || !Array.isArray(graph.vertices) || !graph.adjacency || typeof graph.adjacency !== "object") {
       return [];
     }
     const byId = Object.create(null);
+    const safeAdjacency = Object.create(null);
+    Object.keys(graph.adjacency).forEach(function (key) {
+      if (Array.isArray(graph.adjacency[key])) {
+        safeAdjacency[key] = graph.adjacency[key];
+      }
+    });
     graph.vertices.forEach(function (vertex) {
-      byId[vertex.id] = vertex;
+      if (vertex && typeof vertex.id === "string") {
+        byId[vertex.id] = vertex;
+      }
     });
     const results = [];
 
     function walk(vertex, activeTypes, usedCmds, pathNodes, mask, hasHeavy) {
       if (pathNodes.length >= 2) {
         const maskKey = MASK_NAME[mask];
+        if (!maskKey) {
+          return;
+        }
         results.push({
           tier: maskKey,
           selfAnchored: (mask & TIER_BIT.self) !== 0,
@@ -166,10 +185,12 @@
           }).join(" ").toLowerCase(),
         });
       }
-      const edges = graph.adjacency[vertex.id] || [];
+      const edges = Array.isArray(safeAdjacency[vertex.id]) ? safeAdjacency[vertex.id] : [];
       for (let index = 0; index < edges.length; index += 1) {
-        const nextVertex = byId[edges[index].to];
-        if (!nextVertex || usedCmds[nextVertex.cmd]) {
+        const edge = edges[index];
+        const nextVertex = edge && typeof edge.to === "string" ? byId[edge.to] : undefined;
+        const nextTierBit = nextVertex ? TIER_BIT[nextVertex.kind] : 0;
+        if (!nextVertex || !nextTierBit || usedCmds[nextVertex.cmd]) {
           continue;
         }
         const nextTypes = transitionTypes(nextVertex, activeTypes);
@@ -184,7 +205,7 @@
           nextTypes,
           nextUsed,
           pathNodes,
-          mask | TIER_BIT[nextVertex.kind],
+          mask | nextTierBit,
           hasHeavy || Boolean(nextVertex.heavy)
         );
         pathNodes.pop();
@@ -192,7 +213,8 @@
     }
 
     graph.vertices.forEach(function (vertex) {
-      if (vertex.stage === 0) {
+      const startTierBit = vertex ? TIER_BIT[vertex.kind] : 0;
+      if (vertex && vertex.stage === 0 && startTierBit) {
         const initialUsed = Object.create(null);
         initialUsed[vertex.cmd] = true;
         walk(
@@ -200,7 +222,7 @@
           (vertex.out_types || []).slice(),
           initialUsed,
           [vertex],
-          TIER_BIT[vertex.kind],
+          startTierBit,
           Boolean(vertex.heavy)
         );
       }
@@ -225,6 +247,8 @@
     window.__CLI_SHOWCASE_INTERNAL__ = {
       enumerateAllDpPaths: enumerateAllDpPaths,
       transitionTypes: transitionTypes,
+      isSafeGifPath: isSafeGifPath,
+      renderAll: renderAll,
     };
   }
 
@@ -232,7 +256,7 @@
     const dialog = document.getElementById("gif-lightbox");
     const img = document.getElementById("lightbox-img");
     const titleNode = document.getElementById("lightbox-title");
-    if (!dialog || !img || !titleNode) {
+    if (!dialog || !img || !titleNode || !isSafeGifPath(gifPath)) {
       return;
     }
     titleNode.textContent = title;
@@ -296,7 +320,9 @@
       gifButton.type = "button";
       gifButton.setAttribute("aria-label", scenario.title + " 실행 화면 크게 보기");
       const img = document.createElement("img");
-      img.src = scenario.gif_path;
+      if (isSafeGifPath(scenario.gif_path)) {
+        img.src = scenario.gif_path;
+      }
       img.alt = scenario.title + " 터미널 실행 GIF";
       img.loading = "lazy";
       gifButton.appendChild(img);
@@ -352,23 +378,31 @@
     });
 
     clearChildren(tbody);
-    filtered.forEach(function (entry) {
-      const row = document.createElement("tr");
-      row.appendChild(el("td", "cmd-name", entry.cmd));
+    if (filtered.length === 0) {
+      const emptyRow = document.createElement("tr");
+      const emptyCell = el("td", "dp-empty-state", "조건에 일치하는 명령줄 도구가 없습니다. 계층 필터나 검색어를 조정해 보세요.");
+      emptyCell.setAttribute("colspan", "6");
+      emptyRow.appendChild(emptyCell);
+      tbody.appendChild(emptyRow);
+    } else {
+      filtered.forEach(function (entry) {
+        const row = document.createElement("tr");
+        row.appendChild(el("td", "cmd-name", entry.cmd));
 
-      const kindCell = document.createElement("td");
-      kindCell.appendChild(el("span", entry.kind === "self" ? "chip chip-pass" : "chip", entry.kind + " / " + entry.origin));
-      row.appendChild(kindCell);
+        const kindCell = document.createElement("td");
+        kindCell.appendChild(el("span", entry.kind === "self" ? "chip chip-pass" : "chip", entry.kind + " / " + entry.origin));
+        row.appendChild(kindCell);
 
-      row.appendChild(el("td", "", entry.domain));
-      row.appendChild(el("td", "", (entry.formats && entry.formats.length) ? entry.formats.join(", ") : "-"));
+        row.appendChild(el("td", "", entry.domain));
+        row.appendChild(el("td", "", (entry.formats && entry.formats.length) ? entry.formats.join(", ") : "-"));
 
-      const inLabel = (entry.stdin_types && entry.stdin_types.length) ? entry.stdin_types.join(", ") : "none";
-      const outLabel = (entry.stdout_types && entry.stdout_types.length) ? entry.stdout_types.join(", ") : "-";
-      row.appendChild(el("td", "", entry.kind === "self" ? inLabel + " -> " + outLabel : "-"));
-      row.appendChild(el("td", "", entry.summary));
-      tbody.appendChild(row);
-    });
+        const inLabel = (entry.stdin_types && entry.stdin_types.length) ? entry.stdin_types.join(", ") : "none";
+        const outLabel = (entry.stdout_types && entry.stdout_types.length) ? entry.stdout_types.join(", ") : "-";
+        row.appendChild(el("td", "", entry.kind === "self" ? inLabel + " -> " + outLabel : "-"));
+        row.appendChild(el("td", "", entry.summary));
+        tbody.appendChild(row);
+      });
+    }
     status.textContent = "표시 중: " + filtered.length + " / 전체 " + state.dataset.commands.length + "개 명령";
   }
 
@@ -521,7 +555,9 @@
       button.setAttribute("aria-pressed", isMatch ? "true" : "false");
     });
     document.querySelectorAll("#dp-summary-tbody tr").forEach(function (row) {
-      row.classList.toggle("dp-row-selected", row.getAttribute("data-tier-row") === tierKey);
+      const isSelected = row.getAttribute("data-tier-row") === tierKey;
+      row.classList.toggle("dp-row-selected", isSelected);
+      row.setAttribute("aria-pressed", isSelected ? "true" : "false");
     });
     filterAndRenderDpPaths();
   }
@@ -707,10 +743,12 @@
     const lightboxImg = document.getElementById("lightbox-img");
     if (closeBtn && dialog) {
       closeBtn.addEventListener("click", function () {
-        dialog.close();
+        if (typeof dialog.close === "function") {
+          dialog.close();
+        }
       });
       dialog.addEventListener("click", function (event) {
-        if (event.target === dialog) {
+        if (event.target === dialog && typeof dialog.close === "function") {
           dialog.close();
         }
       });
@@ -769,10 +807,15 @@
     const fmt = function (value) {
       return value !== undefined ? Number(value).toLocaleString("ko-KR") : undefined;
     };
+    const heavyCount = dataset.dp && Array.isArray(dataset.dp.heavy_examples) ? dataset.dp.heavy_examples.length : undefined;
+    const auditLabel = counts.audit_rules !== undefined ? "CLI-01~" + String(counts.audit_rules).padStart(2, "0") : undefined;
     const pairs = [
       ["kpi-self", fmt(counts.self)],
       ["kpi-oss", fmt(counts.oss)],
       ["kpi-builtin", fmt(counts.builtin)],
+      ["kpi-audit", auditLabel],
+      ["desc-self-count", fmt(counts.self)],
+      ["heading-heavy", fmt(heavyCount)],
       ["count-all", fmt(counts.total)],
       ["count-self", fmt(counts.self)],
       ["count-oss", fmt(counts.oss)],

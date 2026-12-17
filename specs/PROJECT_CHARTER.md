@@ -32,7 +32,7 @@ updated_date: '2026-12-17'
 ### 4. 시스템 경계 및 핵심 인도물 (`How` / `Limit`)
 - **개발 접근법**: Hybrid (명세·검증 게이트 선행 후 시나리오·UI 점진 보강)
 - **저장소 경계**: `~/githubs/cli-showcase`, 담당 `antigravity`, 라이선스 `AGPL-3.0-only`
-- **핵심 인도물**: `specs/` 표준 문서 4종, `tapes/*.tape` 6종, `scripts/build_site.py` + `scripts/site_data.py`, `docs/` 정적 웹사이트 및 `GIF` 6종, `tests/test_cli_showcase.py`
+- **핵심 인도물**: `specs/` 표준 문서 4종 + `captured-samples.json`, `tapes/*.tape` 16종, `scripts/{pipe_dp.py,scenarios.py,site_data.py,build_site.py}`, `docs/` 정적 웹사이트 및 `GIF` 16종, `tests/{test_cli_showcase.py,test_pipe_dp_and_runtime.py}`
 
 ### 5. 프로젝트 리스크 (`Figure 4-5` RBS)
 | 분류 | 핵심 리스크 | 완화 전략 |
@@ -46,7 +46,7 @@ updated_date: '2026-12-17'
 | 마일스톤 | 목표 일자 | 완료 증거 |
 | :--- | :--- | :--- |
 | `M1. 명세 확정` | `2026-12-17` | `req-lint --strict` 종료 코드 `0` |
-| `M2. 녹화 및 생성기 구현` | `2026-12-17` | `vhs` `GIF` 6종 생성 + `unittest`·`cli-audit`·`source-header`·`arch-fitness` 통과 |
+| `M2. 녹화 및 생성기 구현` | `2026-12-17` | `vhs` `GIF` 16종 생성 + `unittest`·`cli-audit`·`source-header`·`arch-fitness` 통과 |
 | `M3. GitHub Pages 배포` | `2026-12-17` | `https://coralstay.github.io/cli-showcase/` `HTTP 200` 확인 |
 
 ### 7. 사전 승인 예산 · 이해관계자 · 권한
@@ -59,6 +59,6 @@ updated_date: '2026-12-17'
 ## Part B. 프로젝트 범위 기술서 (Project Scope Statement)
 
 1. **범위 상세**: 명령줄 도구 파이프를 활용한 인공지능 에이전트 자동화 쇼케이스 정적 웹페이지, 선언형 `GIF` 녹화 파이프라인, 결정론적 사이트 생성기 및 자동 검증 테스트.
-2. **인도물**: `specs/*.md`, `tapes/*.tape`, `scripts/site_data.py`, `scripts/build_site.py`, `docs/{index.html,styles.css,app.js,data.json,.nojekyll,assets/gifs/*.gif}`, `tests/test_cli_showcase.py`.
+2. **인도물**: `specs/*.md`, `specs/captured-samples.json`, `tapes/*.tape`, `scripts/{pipe_dp.py,scenarios.py,site_data.py,build_site.py}`, `docs/{index.html,styles.css,app.js,data.js,data.json,.nojekyll,assets/gifs/*.gif}`, `tests/{test_cli_showcase.py,test_pipe_dp_and_runtime.py}`.
 3. **인수 기준**: `req-lint --strict`, `source-header lint --strict`, `ruff check`, `arch-fitness.py --strict`, `cli-audit scripts/build_site.py --help-contract --broken-pipe --strict`, `unittest` 전원 통과 및 GitHub Pages 라이브 응답 `HTTP 200`.
 4. **명시적 제외 범위 (Project Exclusions)**: 백엔드 API 서버, 사용자 로그인·인증, 브라우저 내 원격 셸 실행기, 외부 분석 추적 스크립트, Node.js 번들러는 의도적으로 구현하지 않는다.

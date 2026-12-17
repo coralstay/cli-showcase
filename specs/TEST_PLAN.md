@@ -11,7 +11,7 @@ updated_date: '2026-12-17'
 # 경량 테스트 계획서 (`cli-showcase` · `ISO 29119-3` · `ISTQB v4.0.1` · `ASVS v5.0`)
 
 ## 1. 테스트 대상 및 무결성 등급 (`IEEE 1012-2024`)
-- **대상 저장소**: `cli-showcase` (`scripts/site_data.py`, `scripts/build_site.py`, `docs/*`, `tapes/*.tape`)
+- **대상 저장소**: `cli-showcase` (`scripts/pipe_dp.py`, `scripts/scenarios.py`, `scripts/site_data.py`, `scripts/build_site.py`, `docs/*`, `tapes/*.tape`)
 - **무결성 등급**: **Tier 1 (표준 공개 도구·정적 사이트)** + `CLI-01 ~ CLI-09` 블랙박스 계약 추가 적용
 - **포함 범위**: 카탈로그 파싱, 경로·비밀정보 살균, 결정론적 `data.json` 생성, `--dry-run`/`--check`, `GIF` 자산 검증, `OWASP ASVS` 정적 웹 보안 점검
 - **제외 범위**: 브라우저 시각 픽셀 회귀 및 외부 GitHub Pages CDN 내부 인프라
