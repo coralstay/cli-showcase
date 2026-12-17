@@ -79,6 +79,7 @@ _LINE_PASSTHROUGH_TYPES: tuple[str, ...] = (
     "dia-path:lines",
     "text-report:lines",
 )
+_SORTABLE_LINE_TYPES: tuple[str, ...] = _LINE_PASSTHROUGH_TYPES + ("text-findings:lines",)
 _SORTED_LINE_TYPES: tuple[str, ...] = (
     "self-tool-list:lines-sorted",
     "all-tool-list:lines-sorted",
@@ -87,6 +88,7 @@ _SORTED_LINE_TYPES: tuple[str, ...] = (
     "header-path:lines-sorted",
     "dia-path:lines-sorted",
     "text-report:lines-sorted",
+    "text-findings:lines-sorted",
 )
 _NDJSON_PASSTHROUGH_TYPES: tuple[str, ...] = (
     "self-tool-list:ndjson",
@@ -194,15 +196,15 @@ def _stage0_external_vertices() -> list[PipeVertex]:
         PipeVertex("s0:rg-src", "rg", "oss", 0, (), ("header-path:lines",), False, "light", "rg -l --glob '*.py' 'def ' cli-showcase/scripts", "정규식 일치 Python 소스 경로 검색"),
         PipeVertex("s0:backlog-plain", "backlog", "oss", 0, (), ("text-report:lines",), False, "light", "BACKLOG_CWD=coralstay-software-factory/components/claude-code-agile-hooks backlog task list --plain --limit 10", "백로그 태스크 텍스트 목록 조회"),
         PipeVertex("s0:tokei", "tokei", "oss", 0, (), ("oss-obj:json",), False, "light", "tokei --output json cli-showcase/scripts", "언어별 코드 줄 수 JSON 객체 집계"),
-        PipeVertex("s0:vulture", "vulture", "oss", 0, (), ("text-report:lines",), False, "light", "vulture --min-confidence 80 cli-showcase/scripts", "Python 미사용 데드코드 정적 탐지"),
+        PipeVertex("s0:vulture", "vulture", "oss", 0, (), ("text-findings:lines",), False, "light", "vulture --min-confidence 80 cli-showcase/scripts", "Python 미사용 데드코드 정적 탐지"),
         PipeVertex("s0:gh", "gh", "oss", 0, (), ("oss-arr:json",), True, "network", "gh repo list --json name,url", "GitHub 원격 저장소 JSON 배열 조회"),
         PipeVertex("s0:trivy", "trivy", "oss", 0, (), ("oss-obj:json",), True, "scan", "trivy fs --format json cli-showcase", "취약점·설정 오류·SBOM 보안 스캔"),
         PipeVertex("s0:gitleaks", "gitleaks", "oss", 0, (), ("oss-arr:json",), True, "scan", "gitleaks detect --no-git --source cli-showcase --report-format json --report-path -", "비밀정보 유출 정적 스캔 JSON 배열"),
-        PipeVertex("s0:checkov", "checkov", "oss", 0, (), ("oss-obj:json",), True, "scan", "checkov -d . -o json", "인프라 코드(IaC) 보안 정적 분석"),
+        PipeVertex("s0:checkov", "checkov", "oss", 0, (), ("oss-obj:json",), True, "scan", "checkov -d . --framework terraform -o json", "인프라 코드(IaC) 보안 정적 분석"),
         PipeVertex("s0:terraform-plan", "terraform", "oss", 0, (), ("oss-obj:json",), True, "build", "terraform show -json tfplan", "Terraform 실행 계획 JSON 객체 추출"),
-        PipeVertex("s0:infracost", "infracost", "oss", 0, (), ("oss-obj:json",), True, "network", "infracost breakdown --path . --format json", "클라우드 월간 비용 예측 JSON 산출"),
-        PipeVertex("s0:hyperfine", "hyperfine", "oss", 0, (), ("oss-obj:json",), True, "build", "hyperfine --export-json - 'cli-catalog list --kind self --json'", "명령줄 실행 시간 통계 벤치마크"),
-        PipeVertex("s0:k6", "k6", "oss", 0, (), ("oss-stream:ndjson",), True, "build", "k6 run --out json=- script.js", "부하 테스트 지표 NDJSON 스트리밍"),
+        PipeVertex("s0:infracost", "infracost", "oss", 0, (), ("oss-obj:json",), True, "network", "infracost scan . --json", "클라우드 월간 비용 예측 JSON 산출"),
+        PipeVertex("s0:hyperfine", "hyperfine", "oss", 0, (), ("oss-obj:json",), True, "build", "hyperfine --style none --export-json - 'cli-catalog list --kind self --json'", "명령줄 실행 시간 통계 벤치마크"),
+        PipeVertex("s0:k6", "k6", "oss", 0, (), ("oss-stream:ndjson",), True, "build", "k6 run --quiet --summary-mode=disabled --out json=- script.js", "부하 테스트 지표 NDJSON 스트리밍"),
         PipeVertex("s0:tflint", "tflint", "oss", 0, (), ("oss-obj:json",), True, "scan", "tflint --format json", "Terraform 정적 린트 JSON 객체"),
         PipeVertex("s0:terraform-docs", "terraform-docs", "oss", 0, (), ("text-report:lines",), True, "build", "terraform-docs markdown .", "Terraform 모듈 마크다운 문서 생성"),
         PipeVertex("s0:podman", "podman", "oss", 0, (), ("oss-arr:json",), True, "build", "podman ps --format json", "OCI 컨테이너 런타임 JSON 배열 조회"),
@@ -246,15 +248,16 @@ def _stage1_self_and_oss_vertices() -> list[PipeVertex]:
 
 
 def _stage1_builtin_vertices() -> list[PipeVertex]:
-    sort_map = tuple(zip(_LINE_PASSTHROUGH_TYPES, ((target,) for target in _SORTED_LINE_TYPES)))
+    sort_map = tuple(zip(_SORTABLE_LINE_TYPES, ((target,) for target in _SORTED_LINE_TYPES)))
     stream_lines = _LINE_PASSTHROUGH_TYPES + _NDJSON_PASSTHROUGH_TYPES
+    head_lines = _SORTABLE_LINE_TYPES + _NDJSON_PASSTHROUGH_TYPES
     py_project = "python3 -c 'import json,sys; d=json.load(sys.stdin); print(json.dumps({\"tool\":d.get(\"tool\"),\"verdict\":d.get(\"verdict\"),\"summary\":d.get(\"summary\")}))'"
     return [
         PipeVertex("s1:grep-lines", "grep", "builtin", 1, stream_lines, stream_lines, False, "light", "grep -v '^$'", "빈 줄 제거 및 정규식 조건 일치 행 필터링", preserves_type=True),
-        PipeVertex("s1:sort-lines", "sort", "builtin", 1, _LINE_PASSTHROUGH_TYPES, _SORTED_LINE_TYPES, False, "light", "sort", "결정론적 사전순 정렬(uniq 연계 보장)", type_map=sort_map),
+        PipeVertex("s1:sort-lines", "sort", "builtin", 1, _SORTABLE_LINE_TYPES, _SORTED_LINE_TYPES, False, "light", "sort", "결정론적 사전순 정렬(uniq 연계 보장)", type_map=sort_map),
         PipeVertex("s1:sed-clean-path", "sed", "builtin", 1, _PATH_LINE_TYPES, _PATH_LINE_TYPES, False, "light", "sed 's|^\\./||'", "경로 앞 상대 접두(./) 정규화", preserves_type=True),
-        PipeVertex("s1:awk-col1", "awk", "builtin", 1, ("text-report:lines",), ("text-report:lines",), False, "light", "awk '{print $1}'", "공백 구분 텍스트 첫 열(커밋 해시 등) 추출", preserves_type=True),
-        PipeVertex("s1:head-slice", "head", "builtin", 1, stream_lines, stream_lines, False, "light", "head -n 10", "상위 10건 슬라이싱(SIGPIPE 조기 종료)", preserves_type=True),
+        PipeVertex("s1:awk-col1", "awk", "builtin", 1, ("text-report:lines", "text-findings:lines"), ("text-report:lines", "text-findings:lines"), False, "light", "awk '{print $1}'", "공백 구분 텍스트 첫 열(커밋 해시 등) 추출", preserves_type=True),
+        PipeVertex("s1:head-slice", "head", "builtin", 1, head_lines, head_lines, False, "light", "head -n 10", "상위 10건 슬라이싱(SIGPIPE 조기 종료)", preserves_type=True),
         PipeVertex("s1:python3-project", "python3", "builtin", 1, ("ae01-envelope:json",), ("oss-obj:json",), False, "light", py_project, "표준 라이브러리 맞춤 JSON 요약 투영"),
     ]
 
@@ -285,13 +288,13 @@ def _stage2_oss_vertices() -> list[PipeVertex]:
 
 
 def _stage3_sink_vertices() -> list[PipeVertex]:
-    all_lines = _LINE_PASSTHROUGH_TYPES + _SORTED_LINE_TYPES + _NDJSON_PASSTHROUGH_TYPES
-    bat_types = ("ae01-envelope:json", "oss-obj:json", "oss-arr:json", "generic-doc:yaml", "gha-doc:yaml", "k8s-doc:yaml", "srs-doc:md", "py-src:text", "sh-src:text", "text-report:lines")
+    all_lines = _SORTABLE_LINE_TYPES + _SORTED_LINE_TYPES + _NDJSON_PASSTHROUGH_TYPES
+    bat_types = ("ae01-envelope:json", "oss-obj:json", "oss-arr:json", "generic-doc:yaml", "gha-doc:yaml", "k8s-doc:yaml", "srs-doc:md", "py-src:text", "sh-src:text", "text-report:lines", "text-findings:lines")
     doc_lines = all_lines + ("generic-doc:yaml", "srs-doc:md", "py-src:text", "sh-src:text")
     py_gate = "python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get(\"verdict\")); sys.exit(0 if d.get(\"verdict\")==\"PASS\" else 1)'"
     py_ndjson = "python3 -c 'import json,sys; rows=[json.loads(line) for line in sys.stdin if line.strip()]; print(len(rows))'"
     return [
-        PipeVertex("s3:jq-ae01-summary", "jq", "oss", 3, ("ae01-envelope:json",), (), False, "light", "jq '{tool, verdict, summary}'", "AE-01 5키 봉투 핵심 판정·요약 추출"),
+        PipeVertex("s3:jq-ae01-summary", "jq", "oss", 3, ("ae01-envelope:json",), (), False, "light", "jq '{tool, verdict, summary}'", "AE-01 6키 봉투 핵심 판정·요약 추출"),
         PipeVertex("s3:jq-ndjson-brief", "jq", "oss", 3, ("ae01-record:ndjson",), (), False, "light", "jq '{tool, command, verdict}'", "AE-01 NDJSON 레코드별 판정 요약"),
         PipeVertex("s3:jq-obj-keys", "jq", "oss", 3, ("oss-obj:json",), (), False, "light", "jq 'keys'", "JSON 객체 최상위 키 목록 추출"),
         PipeVertex("s3:jq-arr-count", "jq", "oss", 3, ("oss-arr:json",), (), False, "light", "jq 'length'", "JSON 배열 항목 건수 집계"),
@@ -335,53 +338,53 @@ HEAVY_SCENARIO_EXAMPLES: tuple[dict[str, Any], ...] = (
         "tier_combo": "self+oss+builtin",
         "title": "백로그 위상 정렬 → Java 25 격리 워크트리 에이전트 실행 (`agent-orchestrator run`)",
         "why_heavy": "격리 git worktree 생성, Java 25 런타임 기동, AI 세션 스폰 및 태스크당 $1 비용 상한 가드가 동작하는 쓰기 작업입니다.",
-        "command": "work-order --dry-run --json coralstay-software-factory/components/claude-code-agile-hooks | jq -r '.items[0].id // empty' | { read -r tid && [ -n \"$tid\" ] && agent-orchestrator run \"$tid\"; }",
-        "safety_guard": "빈 태스크 가드(`[ -n \"$tid\" ]`) + 사전 `agent-orchestrator plan --from-stdin --json` 검증 + 비용 상한 `$1`·타임아웃 30분 적용",
+        "command": "set -o pipefail; tid=$(work-order --dry-run --json coralstay-software-factory/components/claude-code-agile-hooks | jq -er 'select(.verdict == \"PASS\") | .items[0].id // empty') && [ -n \"$tid\" ] && (cd coralstay-software-factory/components/claude-code-agile-hooks && agent-orchestrator plan --json \"$tid\" >/dev/null && agent-orchestrator run \"$tid\")",
+        "safety_guard": "`set -o pipefail` + 순차 명령 치환(`tid=$(...)`)으로 `work-order` 종료 코드 `0`·`verdict == PASS` 선확정 후에만 대상 저장소 내 `agent-orchestrator plan --json` 및 `run` 실행(비용 상한 `$1`·타임아웃 30분)",
     },
     {
         "id": "heavy-02-diagram-svg-render",
         "category": "빌드 · 그래픽 렌더링",
         "tier_combo": "self+oss+builtin",
-        "title": "다이어그램 원본 탐색·정렬 → Graphviz/Mermaid SVG 실제 렌더링 빌드",
+        "title": "다이어그램 원본 탐색·정렬 → 계획 미리보기 후 Graphviz/Mermaid SVG 실제 렌더링 빌드",
         "why_heavy": "외부 Graphviz `dot`·헤드리스 렌더러를 호출해 디스크의 `.svg` 아티팩트를 갱신합니다.",
-        "command": "find coralstay-software-factory/design -name '*.dot' | sort | build-diagrams --from-stdin --json | jq '{verdict, summary}'",
-        "safety_guard": "`--dry-run --json`으로 대상 파일과 예정 산출물을 먼저 미리보기 후 실제 렌더링 수행",
+        "command": "set -o pipefail; find coralstay-software-factory/design -name '*.dot' | sort | build-diagrams --from-stdin --dry-run --json | jq -e 'select(.verdict == \"PASS\") | {verdict, summary}' && find coralstay-software-factory/design -name '*.dot' | sort | build-diagrams --from-stdin --json | jq -e 'select(.verdict == \"PASS\") | {verdict, summary}'",
+        "safety_guard": "`set -o pipefail` + `--dry-run --json` 사전 계획 검증(`verdict == PASS`) 통과 후에만 실제 `.svg` 렌더링 수행",
     },
     {
         "id": "heavy-03-central-docs-collect",
         "category": "대용량 수집 · 민감정보 정화",
         "tier_combo": "self+oss+builtin",
-        "title": "전 워크스페이스 문서·프롬프트 일괄 수집 → 경로 확장 및 헤더 상태 집계",
-        "why_heavy": "32개 저장소와 글로벌 AI 세션 기록을 전부 스캔해 정화·인덱싱하므로 실행 시간과 디스크 쓰기 비용이 큽니다.",
-        "command": "central-docs --json | jq -r '.items[]?.path // empty' | sed \"s|^~|$HOME|\" | source-header status --from-stdin --json | jq '{verdict, summary}'",
-        "safety_guard": "사전 자가 테스트 실패 시 수집 중단, 배타 파일 잠금(flock) 및 원자적 스냅샷 교체 적용",
+        "title": "전 워크스페이스 문서·프롬프트 일괄 수집 → 경로 경계 필터 및 헤더 상태 집계",
+        "why_heavy": "33개 저장소의 설계·결정 문서를 전부 스캔해 정화·인덱싱하므로 실행 시간과 디스크 쓰기 비용이 큽니다.",
+        "command": "set -o pipefail; central-docs --no-global --json | jq -er 'select(.verdict == \"PASS\") | .items[]?.path // empty' | python3 -c 'import os,sys; root=os.path.realpath(\".\"); out=[p for raw in sys.stdin if raw.strip() and ((p:=os.path.realpath(os.path.expanduser(raw.strip())))==root or p.startswith(root+os.sep))]; sys.exit(1) if not out else print(\"\\n\".join(out))' | source-header status --from-stdin --json | jq -e 'select(.verdict == \"PASS\") | {verdict, summary}'",
+        "safety_guard": "`set -o pipefail` + 사전 자가 테스트 실패 시 수집 중단 + 배타 파일 잠금(flock) + 원자적 쓰기(`mkstemp`+`os.replace`) 및 `os.path.realpath` 기반 워크스페이스 경계 검증(`..` 탈출·정규식 메타문자 차단)",
     },
     {
         "id": "heavy-04-security-opa-gate",
         "category": "보안 스캔 · 정책 게이트",
         "tier_combo": "oss+builtin",
-        "title": "취약점 스캔(`trivy`) → OPA/Rego 정책(`conftest`) → 파이썬 릴리스 차단",
+        "title": "취약점 스캔(`trivy`) → OPA/Rego 정책(`conftest`) → 실패 닫힘(Fail-Closed) 릴리스 차단",
         "why_heavy": "전체 패키지 취약점 데이터베이스 조회와 파일시스템 전수 스캔이 수반되어 네트워크·디스크 I/O가 큽니다.",
-        "command": "trivy fs --format json . | conftest test -p \"$POLICY_DIR\" - --output json | jq '[.[]? | (.failures // []) | length] | add // 0' | python3 -c 'import sys; sys.exit(1 if int(sys.stdin.read().strip() or 0) > 0 else 0)'",
-        "safety_guard": "읽기 전용 스캔이나 정책 위반 건수가 1건 이상이면 종료 코드 `1`로 릴리스 파이프라인을 즉시 차단",
+        "command": "set -o pipefail; : \"${POLICY_DIR:?POLICY_DIR is required}\"; trivy fs --format json . | conftest test -p \"$POLICY_DIR\" - --output json | python3 -c 'import json,sys; docs=json.load(sys.stdin); assert isinstance(docs,list) and docs; fails=sum(len(d.get(\"failures\") or []) for d in docs); checks=fails+sum(int(d.get(\"successes\") or 0) for d in docs); sys.exit(0 if checks>0 and fails==0 else 1)'",
+        "safety_guard": "`set -o pipefail` + `${POLICY_DIR:?}` 필수 검사 + 평가 규칙 0건·빈 입력·손상 JSON·위반 1건 이상 시 종료 코드 `1`로 즉시 차단(Fail-Closed)",
     },
     {
         "id": "heavy-05-iac-cost-policy",
         "category": "인프라 빌드 · 비용 예측",
         "tier_combo": "oss+builtin",
-        "title": "Terraform 계획 정책 검증(`conftest`) 및 클라우드 월간 비용 한도(`infracost`) 검사",
+        "title": "Terraform 계획 정책 검증(`conftest`) 및 클라우드 월간 비용 한도(`infracost v2`) 검사",
         "why_heavy": "클라우드 프로바이더 상태 비교, OPA 정책 평가 및 외부 가격 API 조회가 수반됩니다.",
-        "command": "terraform show -json tfplan | conftest test -p \"$POLICY_DIR\" - --output json | jq '[.[]? | (.failures // []) | length] | add // 0' | python3 -c 'import sys; sys.exit(1 if int(sys.stdin.read().strip() or 0) > 0 else 0)' && infracost breakdown --path . --format json | python3 -c 'import json,sys; sys.exit(1 if float(json.load(sys.stdin).get(\"totalMonthlyCost\") or 0) > 30 else 0)'",
-        "safety_guard": "월 `$30` 비용 상한 초과 또는 OPA 정책 위반 시 `terraform apply` 진입 전 종료 코드 `1`로 자동 차단",
+        "command": "set -o pipefail; : \"${POLICY_DIR:?POLICY_DIR is required}\"; terraform show -json tfplan | conftest test -p \"$POLICY_DIR\" - --output json | python3 -c 'import json,sys; docs=json.load(sys.stdin); assert isinstance(docs,list) and docs; fails=sum(len(d.get(\"failures\") or []) for d in docs); checks=fails+sum(int(d.get(\"successes\") or 0) for d in docs); sys.exit(0 if checks>0 and fails==0 else 1)' && infracost scan . --json | python3 -c 'import json,math,sys; raw=json.load(sys.stdin); val=raw.get(\"total_monthly_cost\"); assert not isinstance(val,bool); cost=float(val); assert math.isfinite(cost) and cost>=0; sys.exit(1 if cost>30 else 0)'",
+        "safety_guard": "`set -o pipefail` + `${POLICY_DIR:?}` 필수 + OPA 평가 0건/위반 차단 + `infracost v2` `total_monthly_cost` 누락·`null`·`bool`·`NaN`·음수·월 `$30` 초과 시 즉시 차단(Fail-Closed, exit 1)",
     },
     {
         "id": "heavy-06-ebpf-live-trace",
         "category": "실커널 eBPF 추적",
         "tier_combo": "self+oss+builtin",
-        "title": "실커널 eBPF 네트워크·함수 나노초 지연 추적(`krayctl`) → 지연 상한 요약",
+        "title": "실커널 eBPF 네트워크·함수 나노초 지연 추적(`krayctl`) → 선단 50건 절단 및 지연 상한 요약",
         "why_heavy": "Linux 커널 BPF 프로브 부착(VM 권한)과 L2 XDP~L7 Uprobe 실시간 계측이 수반됩니다.",
-        "command": "krayctl trace --json | jq -s '{spans: length, max_ns: ([.[].duration_ns // 0] | max // 0)}' | head -n 50",
-        "safety_guard": "읽기 전용 프로브 추적 + `head -n 50` 컨텍스트 제한 시 `SIGPIPE(141)`로 즉시 회수",
+        "command": "set -o pipefail; (krayctl trace --json || [ $? -eq 141 ]) | head -n 50 | jq -se 'if length == 0 then empty else {spans: length, max_ns: ([.[].duration_ns // 0] | max // 0)} end'",
+        "safety_guard": "읽기 전용 커널 프로브 추적 + `jq -s` 전단 `head -n 50` 조기 절단(`SIGPIPE 141` 회수) + 빈 스트림·비정상 크래시 차단",
     },
 )
 

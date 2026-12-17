@@ -11,7 +11,7 @@ Enter
 Sleep 400ms
 Show
 
-Type "# 1. Inspect runtime matrix across all 32 workspace repositories"
+Type "# 1. Inspect runtime matrix across all 33 workspace repositories"
 Enter
 Sleep 250ms
 Type "dev-toolchain runtime matrix --json | jq '{tool, command, verdict, summary}'"

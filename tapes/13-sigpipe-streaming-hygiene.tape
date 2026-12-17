@@ -18,9 +18,10 @@ Type `cli-catalog list --kind self --format ndjson | head -n 5 | python3 -c 'imp
 Enter
 Sleep 2400ms
 
-Type "# 2. Inject explicit tool names via printf into parallel CLI-01~09 audit"
+Type "# 2. Inject explicit tool names via printf into 7-rule parallel stdin audit"
 Enter
 Sleep 250ms
 Type `printf '%s\n' cli-catalog cli-audit | cli-audit --from-stdin --jobs 2 --help-contract --broken-pipe --strict --json | jq '{tool, verdict, summary}'`
 Enter
-Sleep 3200ms
+Wait+Screen@15s /"skip": 0/
+Sleep 2800ms

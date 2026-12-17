@@ -23,4 +23,4 @@ Enter
 Sleep 250ms
 Type "find coralstay-software-factory/design -name '*.dot' | sort | build-diagrams --from-stdin --dry-run --json | jq '{tool, command, verdict, total: .summary.total, dry_run: .summary.dry_run, sample: [.items[:3][] | {source, path, status}]}'"
 Enter
-Sleep 3200ms
+Sleep 6000ms

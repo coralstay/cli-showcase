@@ -26,7 +26,7 @@ updated_date: '2026-12-17'
 
 ## 3. 자동화 게이트 (`SWEBOK G1 ~ G5`)
 - `G1`: `req-lint check specs/SRS.md --require-trace specs/RTM.md --strict`
-- `G3`: `source-header lint --strict scripts/ tests/`, `ruff check scripts/ tests/`, `arch-fitness.py --strict .`
+- `G3`: `source-header lint --strict scripts/ tests/ specs/`, `ruff check scripts/ tests/`, `python3 -B ../dev-tools/engineering-baselines/arch-fitness.py --strict .`
 - `G4`: `python3 -m unittest discover -s tests -p "test_*.py" -v`, `cli-audit scripts/build_site.py --pipe-probe "--dry-run --json" --help-contract --broken-pipe --strict`
 - `G5`: `scripts/build_site.py --check --strict --json`, `AGPL-3.0-only` 라이선스 확인, `ai-antigravity` 서명 커밋, 배포 URL `HTTP 200`
 

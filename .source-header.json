@@ -1,4 +1,4 @@
 {
-  "include": ["scripts/*.py", "tests/*.py"],
+  "include": ["scripts/*.py", "tests/*.py", "specs/*.md"],
   "exclude": ["docs/**"]
 }

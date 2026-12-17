@@ -13,7 +13,7 @@
 #   참고 표준: POSIX.1-2024, clig.dev, engineering-baselines 01~03 CLI 표준, OWASP ASVS v5.0.0.
 # [동작] 입력: --catalog 경로 · --docs-dir · --dry-run · --check · --strict · --capture-samples · --format →
 #   처리: site_data 순수 코어 호출(선택적 pipefail 실측 샘플 수집) → mkstemp+fsync 원자적 기록 또는 무결성 검증 →
-#   출력: 텍스트 요약 또는 표준 5키 JSON/줄바꿈 구분 JSON 봉투 및 표준 종료 코드(0/1/2/130/141).
+#   출력: 텍스트 요약 또는 표준 6키 JSON/줄바꿈 구분 JSON 봉투 및 표준 종료 코드(0/1/2/130/141).
 # [확인] tests/test_cli_showcase.py, cli-audit scripts/build_site.py --help-contract --broken-pipe --strict,
 #   ruff check, arch-fitness.py --strict, source-header lint --strict.
 # [한계] GIF 녹화 자체는 별도 선언형 도구 `vhs tapes/*.tape`가 담당하며, 본 도구는 데이터 생성과 자산 검증을 수행한다.

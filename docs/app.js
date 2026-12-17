@@ -107,11 +107,22 @@
     return typeof gifPath === "string" && SAFE_GIF_PATH_PATTERN.test(gifPath);
   }
 
+  function preferredScrollBehavior() {
+    if (
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return "auto";
+    }
+    return "smooth";
+  }
+
   function transitionTypes(vertex, activeTypes) {
-    if (!activeTypes || activeTypes.length === 0) {
+    if (!vertex || typeof vertex !== "object" || !Array.isArray(activeTypes) || activeTypes.length === 0) {
       return null;
     }
-    if (vertex.type_map && typeof vertex.type_map === "object") {
+    if (vertex.type_map && typeof vertex.type_map === "object" && !Array.isArray(vertex.type_map)) {
       const produced = Object.create(null);
       let matched = false;
       for (let idx = 0; idx < activeTypes.length; idx += 1) {
@@ -129,7 +140,7 @@
       return matched ? Object.keys(produced) : null;
     }
     const inLookup = Object.create(null);
-    const inTypes = vertex.in_types || [];
+    const inTypes = Array.isArray(vertex.in_types) ? vertex.in_types : [];
     for (let idx = 0; idx < inTypes.length; idx += 1) {
       inLookup[inTypes[idx]] = true;
     }
@@ -145,7 +156,7 @@
     if (vertex.preserves_type) {
       return matchedTypes;
     }
-    return (vertex.out_types || []).slice();
+    return Array.isArray(vertex.out_types) ? vertex.out_types.slice() : [];
   }
 
   function enumerateAllDpPaths(graph) {
@@ -177,11 +188,11 @@
           selfAnchored: (mask & TIER_BIT.self) !== 0,
           heavy: hasHeavy,
           length: pathNodes.length,
-          commands: pathNodes.map(function (node) { return node.cmd; }),
-          pipeline: pathNodes.map(function (node) { return node.snippet; }).join(" | "),
-          description: pathNodes.map(function (node) { return node.role_ko; }).join(" -> "),
+          commands: pathNodes.map(function (node) { return node.cmd || ""; }),
+          pipeline: pathNodes.map(function (node) { return node.snippet || ""; }).join(" | "),
+          description: pathNodes.map(function (node) { return node.role_ko || ""; }).join(" -> "),
           searchText: pathNodes.map(function (node) {
-            return node.cmd + " " + node.snippet + " " + node.role_ko + " " + node.weight_category;
+            return (node.cmd || "") + " " + (node.snippet || "") + " " + (node.role_ko || "") + " " + (node.weight_category || "");
           }).join(" ").toLowerCase(),
         });
       }
@@ -213,13 +224,14 @@
     }
 
     graph.vertices.forEach(function (vertex) {
-      const startTierBit = vertex ? TIER_BIT[vertex.kind] : 0;
+      const startTierBit = vertex && typeof vertex === "object" ? TIER_BIT[vertex.kind] : 0;
       if (vertex && vertex.stage === 0 && startTierBit) {
         const initialUsed = Object.create(null);
         initialUsed[vertex.cmd] = true;
+        const startTypes = Array.isArray(vertex.out_types) ? vertex.out_types.slice() : [];
         walk(
           vertex,
-          (vertex.out_types || []).slice(),
+          startTypes,
           initialUsed,
           [vertex],
           startTierBit,
@@ -356,7 +368,8 @@
       return;
     }
     const needle = state.query.trim().toLowerCase();
-    const filtered = state.dataset.commands.filter(function (entry) {
+    const allCommands = Array.isArray(state.dataset.commands) ? state.dataset.commands : [];
+    const filtered = allCommands.filter(function (entry) {
       if (state.activeKind !== "all" && entry.kind !== state.activeKind) {
         return false;
       }
@@ -403,7 +416,7 @@
         tbody.appendChild(row);
       });
     }
-    status.textContent = "표시 중: " + filtered.length + " / 전체 " + state.dataset.commands.length + "개 명령";
+    status.textContent = "표시 중: " + filtered.length + " / 전체 " + allCommands.length + "개 명령";
   }
 
   function renderPipeMatrix(matrix, recipes) {
@@ -418,7 +431,8 @@
         const prodWrap = el("div", "");
         prodWrap.appendChild(el("div", "matrix-group-label", "표준 출력 생산자 (stdout)"));
         const prodChips = el("div", "chip-row");
-        (item.producers.length ? item.producers : ["-"]).forEach(function (name) {
+        const producers = Array.isArray(item.producers) ? item.producers : [];
+        (producers.length ? producers : ["-"]).forEach(function (name) {
           prodChips.appendChild(el("span", "chip chip-pass", name));
         });
         prodWrap.appendChild(prodChips);
@@ -427,7 +441,8 @@
         const consWrap = el("div", "");
         consWrap.appendChild(el("div", "matrix-group-label", "표준 입력 소비자 (--from-stdin)"));
         const consChips = el("div", "chip-row");
-        (item.consumers.length ? item.consumers : ["jq / 후속 셸 파이프"]).forEach(function (name) {
+        const consumers = Array.isArray(item.consumers) ? item.consumers : [];
+        (consumers.length ? consumers : ["jq / 후속 셸 파이프"]).forEach(function (name) {
           consChips.appendChild(el("span", "chip", name));
         });
         consWrap.appendChild(consChips);
@@ -483,11 +498,14 @@
     ];
     rows.forEach(function (row) {
       const tr = el("tr", row.cls);
-      tr.setAttribute("tabindex", "0");
-      tr.setAttribute("role", "button");
       tr.setAttribute("data-tier-row", row.key);
-      tr.setAttribute("aria-label", row.label + " 경로 필터 적용 (" + row.total + "건)");
-      tr.appendChild(el("td", "cmd-name", row.label));
+      const labelCell = el("td", "cmd-name");
+      const rowButton = el("button", "dp-row-btn", row.label);
+      rowButton.type = "button";
+      rowButton.setAttribute("data-tier-btn", row.key);
+      rowButton.setAttribute("aria-pressed", "false");
+      labelCell.appendChild(rowButton);
+      tr.appendChild(labelCell);
       tr.appendChild(el("td", "", row.total.toLocaleString("ko-KR")));
       tr.appendChild(el("td", "", row.light.toLocaleString("ko-KR")));
       tr.appendChild(el("td", "", row.heavy.toLocaleString("ko-KR")));
@@ -498,16 +516,10 @@
         setDpTierFilter(row.key);
         const anchor = document.getElementById("dp-list-anchor");
         if (anchor && typeof anchor.scrollIntoView === "function") {
-          anchor.scrollIntoView({ behavior: "smooth", block: "start" });
+          anchor.scrollIntoView({ behavior: preferredScrollBehavior(), block: "start" });
         }
       }
       tr.addEventListener("click", activateRow);
-      tr.addEventListener("keydown", function (event) {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          activateRow();
-        }
-      });
       tbody.appendChild(tr);
     });
   }
@@ -557,7 +569,10 @@
     document.querySelectorAll("#dp-summary-tbody tr").forEach(function (row) {
       const isSelected = row.getAttribute("data-tier-row") === tierKey;
       row.classList.toggle("dp-row-selected", isSelected);
-      row.setAttribute("aria-pressed", isSelected ? "true" : "false");
+      const rowButton = row.querySelector(".dp-row-btn");
+      if (rowButton) {
+        rowButton.setAttribute("aria-pressed", isSelected ? "true" : "false");
+      }
     });
     filterAndRenderDpPaths();
   }
@@ -686,7 +701,7 @@
     if (scrollToTop) {
       const topPager = document.getElementById("dp-pager-top");
       if (topPager && typeof topPager.scrollIntoView === "function") {
-        topPager.scrollIntoView({ behavior: "smooth", block: "start" });
+        topPager.scrollIntoView({ behavior: preferredScrollBehavior(), block: "start" });
       }
     }
   }
@@ -834,6 +849,10 @@
       ["dp-unmodeled-total-ref", fmt(counts.total)],
       ["dp-unmodeled-modeled-ref", fmt(counts.dp_modeled_commands)],
       ["dp-unmodeled-excl-ref", fmt(counts.dp_unmodeled_commands)],
+      ["arch-dp-total", fmt(counts.dp_total)],
+      ["arch-dp-light", fmt(counts.dp_light)],
+      ["arch-dp-heavy", fmt(counts.dp_heavy)],
+      ["arch-wire-types", fmt(counts.dp_wire_types)],
     ];
     pairs.forEach(function (pair) {
       const target = document.getElementById(pair[0]);

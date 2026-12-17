@@ -10,23 +10,23 @@ window.CLI_SHOWCASE_DATA = {
     "scenarios": 16,
     "audit_rules": 9,
     "audit_checks_total": 153,
-    "dp_total": 1570,
-    "dp_light": 1171,
+    "dp_total": 1565,
+    "dp_light": 1166,
     "dp_heavy": 399,
     "dp_self_anchored": 1163,
     "dp_self_light": 935,
     "dp_self_heavy": 228,
     "dp_modeled_commands": 55,
     "dp_unmodeled_commands": 21,
-    "dp_wire_types": 33
+    "dp_wire_types": 35
   },
   "scenarios": [
     {
       "id": "01-catalog-audit",
       "order": 1,
       "tier_combo": "self+oss",
-      "title": "단일 정본 도구 자가 탐색 및 9대 계약 블랙박스 샘플 감사",
-      "ai_capability": "인공지능 에이전트가 기억에 의존하지 않고 사용 가능한 도구를 조회한 뒤, 상위 5종 빠른 샘플과 전수 17종(--catalog) 153건 계약을 블랙박스로 자동 검증합니다.",
+      "title": "단일 정본 도구 자가 탐색 및 7규칙 빠른 샘플·9대 계약 전수 감사",
+      "ai_capability": "인공지능 에이전트가 기억에 의존하지 않고 사용 가능한 도구를 조회한 뒤, 상위 5종 7규칙 빠른 샘플(--from-stdin: CLI-01~05·08~09, 35건)과 전수 17종(--catalog: CLI-01~09, 153건) 계약을 블랙박스로 자동 검증합니다.",
       "command": "cli-catalog list --kind self --json | jq -r '.items[:5][].cmd' | cli-audit --from-stdin --jobs 4 --help-contract --broken-pipe --strict --json | jq '{tool, verdict, summary}'",
       "full_audit_command": "cli-audit --catalog --help-contract --broken-pipe --strict --json | jq '{tool, verdict, summary}'",
       "tools": [
@@ -112,7 +112,7 @@ window.CLI_SHOWCASE_DATA = {
       "title": "근본 원인 분석 기록 검색 및 운영 런북·규칙 동기화 점검",
       "ai_capability": "과거 장애 재현 기록을 줄바꿈 구분 JSON으로 검색하고, 워크스페이스 운영 런북·규칙 동기화·민감 디렉토리 격리 여부를 1초 안에 점검합니다.",
       "command": "troubleshooting search 'short read' --format ndjson | jq '{tool, id, title, match_count, sample_line}'",
-      "full_audit_command": "upkeep status --json | jq '{tool, command, verdict, summary}'",
+      "full_audit_command": "upkeep status --json | jq '{tool, verdict, summary: {runbooks: .summary.runbooks, scripts: .summary.scripts, rule_status: .summary.rule_status, local_gitignored: .summary.local_gitignored}}'",
       "tools": [
         "troubleshooting",
         "upkeep",
@@ -150,7 +150,7 @@ window.CLI_SHOWCASE_DATA = {
       "id": "07-toolchain-matrix-catalog",
       "order": 7,
       "tier_combo": "self+oss+builtin",
-      "title": "32개 저장소 런타임 매트릭스 및 bin 심볼릭 링크 56종 교차 검증",
+      "title": "33개 저장소 런타임 매트릭스 및 bin 심볼릭 링크 56종 교차 검증",
       "ai_capability": "전 저장소의 언어 런타임 매트릭스를 조회하고, ~/githubs/bin 심볼릭 링크 56종을 find·sort 파이프로 단일 정본 카탈로그에 교차 대조합니다.",
       "command": "find ~/githubs/bin -maxdepth 1 -type l -exec basename {} \\; | sort | cli-catalog show --from-stdin --json | jq '{tool, command, verdict, count: .summary.count, sample: [.items[:4][] | {cmd, kind, domain}]}'",
       "full_audit_command": "dev-toolchain runtime matrix --json | jq '{tool, command, verdict, summary}'",
@@ -196,7 +196,7 @@ window.CLI_SHOWCASE_DATA = {
       "order": 9,
       "tier_combo": "self+oss",
       "title": "Git 커밋 프로비넌스·애자일 테스트 주도 개발 훅 진단 → YAML 보고",
-      "ai_capability": "저장소의 커밋 트레일러 훅 상태를 YAML(yq)로 변환하고, 애자일·테스트 주도 개발 런타임 훅 설치 진단 결과를 표준 JSON으로 즉시 점검합니다.",
+      "ai_capability": "저장소의 커밋 트레일러 훅 상태를 YAML(yq)로 변환하고, 애자일·테스트 주도 개발 런타임 훅 설치 진단 결과를 표준 JSON으로 즉시 점검합니다(미설치·드리프트 항목이 있으면 실측 verdict: FAIL/WARN을 그대로 보고).",
       "command": "git-commit-tool status --json cli-showcase | yq -P '{\"tool\": .tool, \"verdict\": .verdict, \"summary\": .summary}'",
       "full_audit_command": "agile-hooks-install --doctor --json | jq '{tool, command, verdict, summary}'",
       "tools": [
@@ -285,7 +285,7 @@ window.CLI_SHOWCASE_DATA = {
       "order": 13,
       "tier_combo": "self+oss+builtin",
       "title": "줄바꿈 구분 JSON 스트리밍·상위 슬라이싱(head)·명시 대상 병렬 감사",
-      "ai_capability": "대규모 목록을 줄바꿈 구분 JSON으로 흘려보내 head로 컨텍스트 윈도우를 안전하게 절단(SIGPIPE 141)하고, printf로 지정한 핵심 도구만 1초 내 병렬 감사합니다.",
+      "ai_capability": "대규모 목록을 줄바꿈 구분 JSON으로 흘려보내 head로 컨텍스트 윈도우를 안전하게 절단(SIGPIPE 141)하고, printf로 지정한 핵심 2종 도구의 7규칙(CLI-01~05·08~09, 14건)을 1초 내 병렬 감사합니다.",
       "command": "cli-catalog list --kind self --format ndjson | head -n 5 | python3 -c 'import json,sys; rows=[json.loads(l) for l in sys.stdin if l.strip()]; print(json.dumps({\"streamed\":len(rows),\"cmds\":[r[\"cmd\"] for r in rows]}))'",
       "full_audit_command": "printf '%s\\n' cli-catalog cli-audit | cli-audit --from-stdin --jobs 2 --help-contract --broken-pipe --strict --json | jq '{tool, verdict, summary}'",
       "tools": [
@@ -309,9 +309,9 @@ window.CLI_SHOWCASE_DATA = {
       "order": 14,
       "tier_combo": "self+oss",
       "title": "운영 스크립트 스트리밍·중앙 문서 데몬·런타임 제거 드라이런 미리보기",
-      "ai_capability": "운영 자동화 스크립트 11종의 헤더 상태를 파이프로 집계하고, 중앙 문서 수집 데몬 상태와 런타임 제거 시뮬레이션(--dry-run)을 비파괴로 확인합니다.",
+      "ai_capability": "운영 자동화 스크립트 11종의 헤더 상태를 파이프로 집계하고, 중앙 문서 수집 데몬 상태(선택형 launchd 데몬 미설치 시 실측 FAIL·종료 코드 1을 || true로 이어 표시)와 런타임 제거 시뮬레이션(--dry-run)을 비파괴로 확인합니다.",
       "command": "upkeep scripts --format ndjson | source-header status --from-stdin --json | jq '{tool, command, verdict, scripts: .summary.total}'",
-      "full_audit_command": "(central-docs --launchd-status --json || true) | jq '{tool, command, verdict, summary}' && dev-toolchain-uninstall --dry-run --yes --json 2>/dev/null | jq '{tool, command, verdict, summary}'",
+      "full_audit_command": "(central-docs --launchd-status --json || true) | jq '{tool, command, verdict, installed: .summary.installed}' && dev-toolchain-uninstall --dry-run --yes --json | jq '{tool, command, verdict, summary}'",
       "tools": [
         "upkeep",
         "source-header",
@@ -332,8 +332,8 @@ window.CLI_SHOWCASE_DATA = {
       "order": 15,
       "tier_combo": "oss+builtin",
       "title": "백로그 태스크 조회·Git 커밋 해시 열 추출(awk)·데드코드 정적 탐지",
-      "ai_capability": "원격 저장소 백로그 목록을 빈 줄 없이 슬라이싱하고, 최근 Git 커밋 해시 추출과 Python 미사용 코드(vulture) 정적 탐지를 조합해 릴리스 브리핑을 만듭니다.",
-      "command": "BACKLOG_CWD=coralstay-software-factory/components/claude-code-agile-hooks backlog task list --plain --limit 10 | grep -v '^$' | head -n 6",
+      "ai_capability": "타 로컬 저장소의 열린 백로그(To Do) 목록을 빈 줄 없이 슬라이싱하고, 최근 Git 커밋 해시 추출과 Python 미사용 코드(vulture) 정적 탐지를 조합해 릴리스 브리핑을 만듭니다.",
+      "command": "BACKLOG_CWD=coralstay-software-factory/components/claude-code-agile-hooks backlog task list -s 'To Do' --plain --limit 10 | grep -v '^$' | head -n 6",
       "full_audit_command": "git -c log.mailmap=false -C cli-showcase log -n 5 --oneline | awk '{print $1}' && vulture --min-confidence 80 cli-showcase/scripts | wc -l",
       "tools": [
         "backlog",
@@ -349,7 +349,7 @@ window.CLI_SHOWCASE_DATA = {
       ],
       "gif_path": "assets/gifs/15-backlog-git-deadcode.gif",
       "tape_path": "tapes/15-backlog-git-deadcode.tape",
-      "sample_output": "Done:\n  [HIGH] [chore] TASK-24 - pre_merge_check.py 제거 — append-only 정책과 정반대를 강제한다 (ac: 9/9)\n  [HIGH] TASK-25 - decision-11: 로컬은 rebase merge, 원격은 머지 커밋 — decision-10 대체 (ac: 4/4)\n  [HIGH] TASK-26 - TASK-24 잔여물 test_pre_merge_check.py 삭제 — 테스트 스위트 수집 실패 복구 (ac: 3/3)\n  [HIGH] TASK-27 - require_active_task.py: 프로젝트 밖 경로는 게이트하지 않는다 (ac: 5/5)\n  [HIGH] TASK-28 - pr_provenance_stamp.py: 복합 명령(&&, |)을 깨뜨리는 버그 수정 (ac: 5/5)"
+      "sample_output": "To Do:\n  TASK-64 - 앞으로 할 일(draft · To Do)이 생길 때마다 의존 정리 · 작업 순서 재계산 · 커밋을 강제한다 (ac: 0/4)\n  TASK-65 - 설계 문서로 이 저장소의 현행 동작 방식을 정의한다(코드 기준 있는 그대로) — 최상위 TASK-15 · 17 · 18 · 19 전파 포함 (ac: 0/9)\n  TASK-66 - require_design_propagation: 태스크 변경을 브랜치 범위가 아니라 커밋 메시지의 태스크 ID로 고른다(쌓인 브랜치 · 브랜치 없음 대응) (ac: 0/4)\n  TASK-67 - pre_commit_check의 fail-closed 테스트 타임아웃을 저장소로 회수하고, 설치본 · 저장소를 다시 맞춘다 (ac: 0/3)\n  TASK-68 - 착수 검사(계획 승인 · 형식 · 작업 순서)를 task 브랜치 생성 · 전환 때도 걸고, Edit/Write 게이트가 현재 task 브랜치 카드의 In Progress를 확인하게 한다 (ac: 0/9)"
     },
     {
       "id": "16-domain-freq-bat-view",
@@ -380,14 +380,14 @@ window.CLI_SHOWCASE_DATA = {
   ],
   "dp": {
     "vertex_count": 93,
-    "edge_count": 517,
+    "edge_count": 516,
     "modeled_command_count": 55,
     "unmodeled_command_count": 21,
-    "wire_type_count": 33,
-    "dp_state_count": 487,
+    "wire_type_count": 35,
+    "dp_state_count": 490,
     "repeated_cmd_bit_width": 7,
-    "total_all": 1570,
-    "total_light": 1171,
+    "total_all": 1565,
+    "total_light": 1166,
     "total_heavy": 399,
     "total_self_anchored": 1163,
     "total_self_anchored_light": 935,
@@ -399,7 +399,7 @@ window.CLI_SHOWCASE_DATA = {
       "self+oss+builtin": 553,
       "oss": 67,
       "builtin": 127,
-      "oss+builtin": 213
+      "oss+builtin": 208
     },
     "light_by_mask": {
       "self": 14,
@@ -408,7 +408,7 @@ window.CLI_SHOWCASE_DATA = {
       "self+oss+builtin": 428,
       "oss": 6,
       "builtin": 127,
-      "oss+builtin": 103
+      "oss+builtin": 98
     },
     "heavy_by_mask": {
       "self": 0,
@@ -427,7 +427,7 @@ window.CLI_SHOWCASE_DATA = {
         "self+oss+builtin": 0,
         "oss": 43,
         "builtin": 52,
-        "oss+builtin": 60
+        "oss+builtin": 59
       },
       "3": {
         "self": 0,
@@ -436,7 +436,7 @@ window.CLI_SHOWCASE_DATA = {
         "self+oss+builtin": 216,
         "oss": 24,
         "builtin": 75,
-        "oss+builtin": 153
+        "oss+builtin": 149
       },
       "4": {
         "self": 0,
@@ -597,53 +597,53 @@ window.CLI_SHOWCASE_DATA = {
         "tier_combo": "self+oss+builtin",
         "title": "백로그 위상 정렬 → Java 25 격리 워크트리 에이전트 실행 (`agent-orchestrator run`)",
         "why_heavy": "격리 git worktree 생성, Java 25 런타임 기동, AI 세션 스폰 및 태스크당 $1 비용 상한 가드가 동작하는 쓰기 작업입니다.",
-        "command": "work-order --dry-run --json coralstay-software-factory/components/claude-code-agile-hooks | jq -r '.items[0].id // empty' | { read -r tid && [ -n \"$tid\" ] && agent-orchestrator run \"$tid\"; }",
-        "safety_guard": "빈 태스크 가드(`[ -n \"$tid\" ]`) + 사전 `agent-orchestrator plan --from-stdin --json` 검증 + 비용 상한 `$1`·타임아웃 30분 적용"
+        "command": "set -o pipefail; tid=$(work-order --dry-run --json coralstay-software-factory/components/claude-code-agile-hooks | jq -er 'select(.verdict == \"PASS\") | .items[0].id // empty') && [ -n \"$tid\" ] && (cd coralstay-software-factory/components/claude-code-agile-hooks && agent-orchestrator plan --json \"$tid\" >/dev/null && agent-orchestrator run \"$tid\")",
+        "safety_guard": "`set -o pipefail` + 순차 명령 치환(`tid=$(...)`)으로 `work-order` 종료 코드 `0`·`verdict == PASS` 선확정 후에만 대상 저장소 내 `agent-orchestrator plan --json` 및 `run` 실행(비용 상한 `$1`·타임아웃 30분)"
       },
       {
         "id": "heavy-02-diagram-svg-render",
         "category": "빌드 · 그래픽 렌더링",
         "tier_combo": "self+oss+builtin",
-        "title": "다이어그램 원본 탐색·정렬 → Graphviz/Mermaid SVG 실제 렌더링 빌드",
+        "title": "다이어그램 원본 탐색·정렬 → 계획 미리보기 후 Graphviz/Mermaid SVG 실제 렌더링 빌드",
         "why_heavy": "외부 Graphviz `dot`·헤드리스 렌더러를 호출해 디스크의 `.svg` 아티팩트를 갱신합니다.",
-        "command": "find coralstay-software-factory/design -name '*.dot' | sort | build-diagrams --from-stdin --json | jq '{verdict, summary}'",
-        "safety_guard": "`--dry-run --json`으로 대상 파일과 예정 산출물을 먼저 미리보기 후 실제 렌더링 수행"
+        "command": "set -o pipefail; find coralstay-software-factory/design -name '*.dot' | sort | build-diagrams --from-stdin --dry-run --json | jq -e 'select(.verdict == \"PASS\") | {verdict, summary}' && find coralstay-software-factory/design -name '*.dot' | sort | build-diagrams --from-stdin --json | jq -e 'select(.verdict == \"PASS\") | {verdict, summary}'",
+        "safety_guard": "`set -o pipefail` + `--dry-run --json` 사전 계획 검증(`verdict == PASS`) 통과 후에만 실제 `.svg` 렌더링 수행"
       },
       {
         "id": "heavy-03-central-docs-collect",
         "category": "대용량 수집 · 민감정보 정화",
         "tier_combo": "self+oss+builtin",
-        "title": "전 워크스페이스 문서·프롬프트 일괄 수집 → 경로 확장 및 헤더 상태 집계",
-        "why_heavy": "32개 저장소와 글로벌 AI 세션 기록을 전부 스캔해 정화·인덱싱하므로 실행 시간과 디스크 쓰기 비용이 큽니다.",
-        "command": "central-docs --json | jq -r '.items[]?.path // empty' | sed \"s|^~|$HOME|\" | source-header status --from-stdin --json | jq '{verdict, summary}'",
-        "safety_guard": "사전 자가 테스트 실패 시 수집 중단, 배타 파일 잠금(flock) 및 원자적 스냅샷 교체 적용"
+        "title": "전 워크스페이스 문서·프롬프트 일괄 수집 → 경로 경계 필터 및 헤더 상태 집계",
+        "why_heavy": "33개 저장소의 설계·결정 문서를 전부 스캔해 정화·인덱싱하므로 실행 시간과 디스크 쓰기 비용이 큽니다.",
+        "command": "set -o pipefail; central-docs --no-global --json | jq -er 'select(.verdict == \"PASS\") | .items[]?.path // empty' | python3 -c 'import os,sys; root=os.path.realpath(\".\"); out=[p for raw in sys.stdin if raw.strip() and ((p:=os.path.realpath(os.path.expanduser(raw.strip())))==root or p.startswith(root+os.sep))]; sys.exit(1) if not out else print(\"\\n\".join(out))' | source-header status --from-stdin --json | jq -e 'select(.verdict == \"PASS\") | {verdict, summary}'",
+        "safety_guard": "`set -o pipefail` + 사전 자가 테스트 실패 시 수집 중단 + 배타 파일 잠금(flock) + 원자적 쓰기(`mkstemp`+`os.replace`) 및 `os.path.realpath` 기반 워크스페이스 경계 검증(`..` 탈출·정규식 메타문자 차단)"
       },
       {
         "id": "heavy-04-security-opa-gate",
         "category": "보안 스캔 · 정책 게이트",
         "tier_combo": "oss+builtin",
-        "title": "취약점 스캔(`trivy`) → OPA/Rego 정책(`conftest`) → 파이썬 릴리스 차단",
+        "title": "취약점 스캔(`trivy`) → OPA/Rego 정책(`conftest`) → 실패 닫힘(Fail-Closed) 릴리스 차단",
         "why_heavy": "전체 패키지 취약점 데이터베이스 조회와 파일시스템 전수 스캔이 수반되어 네트워크·디스크 I/O가 큽니다.",
-        "command": "trivy fs --format json . | conftest test -p \"$POLICY_DIR\" - --output json | jq '[.[]? | (.failures // []) | length] | add // 0' | python3 -c 'import sys; sys.exit(1 if int(sys.stdin.read().strip() or 0) > 0 else 0)'",
-        "safety_guard": "읽기 전용 스캔이나 정책 위반 건수가 1건 이상이면 종료 코드 `1`로 릴리스 파이프라인을 즉시 차단"
+        "command": "set -o pipefail; : \"${POLICY_DIR:?POLICY_DIR is required}\"; trivy fs --format json . | conftest test -p \"$POLICY_DIR\" - --output json | python3 -c 'import json,sys; docs=json.load(sys.stdin); assert isinstance(docs,list) and docs; fails=sum(len(d.get(\"failures\") or []) for d in docs); checks=fails+sum(int(d.get(\"successes\") or 0) for d in docs); sys.exit(0 if checks>0 and fails==0 else 1)'",
+        "safety_guard": "`set -o pipefail` + `${POLICY_DIR:?}` 필수 검사 + 평가 규칙 0건·빈 입력·손상 JSON·위반 1건 이상 시 종료 코드 `1`로 즉시 차단(Fail-Closed)"
       },
       {
         "id": "heavy-05-iac-cost-policy",
         "category": "인프라 빌드 · 비용 예측",
         "tier_combo": "oss+builtin",
-        "title": "Terraform 계획 정책 검증(`conftest`) 및 클라우드 월간 비용 한도(`infracost`) 검사",
+        "title": "Terraform 계획 정책 검증(`conftest`) 및 클라우드 월간 비용 한도(`infracost v2`) 검사",
         "why_heavy": "클라우드 프로바이더 상태 비교, OPA 정책 평가 및 외부 가격 API 조회가 수반됩니다.",
-        "command": "terraform show -json tfplan | conftest test -p \"$POLICY_DIR\" - --output json | jq '[.[]? | (.failures // []) | length] | add // 0' | python3 -c 'import sys; sys.exit(1 if int(sys.stdin.read().strip() or 0) > 0 else 0)' && infracost breakdown --path . --format json | python3 -c 'import json,sys; sys.exit(1 if float(json.load(sys.stdin).get(\"totalMonthlyCost\") or 0) > 30 else 0)'",
-        "safety_guard": "월 `$30` 비용 상한 초과 또는 OPA 정책 위반 시 `terraform apply` 진입 전 종료 코드 `1`로 자동 차단"
+        "command": "set -o pipefail; : \"${POLICY_DIR:?POLICY_DIR is required}\"; terraform show -json tfplan | conftest test -p \"$POLICY_DIR\" - --output json | python3 -c 'import json,sys; docs=json.load(sys.stdin); assert isinstance(docs,list) and docs; fails=sum(len(d.get(\"failures\") or []) for d in docs); checks=fails+sum(int(d.get(\"successes\") or 0) for d in docs); sys.exit(0 if checks>0 and fails==0 else 1)' && infracost scan . --json | python3 -c 'import json,math,sys; raw=json.load(sys.stdin); val=raw.get(\"total_monthly_cost\"); assert not isinstance(val,bool); cost=float(val); assert math.isfinite(cost) and cost>=0; sys.exit(1 if cost>30 else 0)'",
+        "safety_guard": "`set -o pipefail` + `${POLICY_DIR:?}` 필수 + OPA 평가 0건/위반 차단 + `infracost v2` `total_monthly_cost` 누락·`null`·`bool`·`NaN`·음수·월 `$30` 초과 시 즉시 차단(Fail-Closed, exit 1)"
       },
       {
         "id": "heavy-06-ebpf-live-trace",
         "category": "실커널 eBPF 추적",
         "tier_combo": "self+oss+builtin",
-        "title": "실커널 eBPF 네트워크·함수 나노초 지연 추적(`krayctl`) → 지연 상한 요약",
+        "title": "실커널 eBPF 네트워크·함수 나노초 지연 추적(`krayctl`) → 선단 50건 절단 및 지연 상한 요약",
         "why_heavy": "Linux 커널 BPF 프로브 부착(VM 권한)과 L2 XDP~L7 Uprobe 실시간 계측이 수반됩니다.",
-        "command": "krayctl trace --json | jq -s '{spans: length, max_ns: ([.[].duration_ns // 0] | max // 0)}' | head -n 50",
-        "safety_guard": "읽기 전용 프로브 추적 + `head -n 50` 컨텍스트 제한 시 `SIGPIPE(141)`로 즉시 회수"
+        "command": "set -o pipefail; (krayctl trace --json || [ $? -eq 141 ]) | head -n 50 | jq -se 'if length == 0 then empty else {spans: length, max_ns: ([.[].duration_ns // 0] | max // 0)} end'",
+        "safety_guard": "읽기 전용 커널 프로브 추적 + `jq -s` 전단 `head -n 50` 조기 절단(`SIGPIPE 141` 회수) + 빈 스트림·비정상 크래시 차단"
       }
     ],
     "unmodeled_commands": [
@@ -1230,7 +1230,7 @@ window.CLI_SHOWCASE_DATA = {
           "stage": 0,
           "in_types": [],
           "out_types": [
-            "text-report:lines"
+            "text-findings:lines"
           ],
           "heavy": false,
           "weight_category": "light",
@@ -1294,7 +1294,7 @@ window.CLI_SHOWCASE_DATA = {
           ],
           "heavy": true,
           "weight_category": "scan",
-          "snippet": "checkov -d . -o json",
+          "snippet": "checkov -d . --framework terraform -o json",
           "role_ko": "인프라 코드(IaC) 보안 정적 분석",
           "preserves_type": false
         },
@@ -1324,7 +1324,7 @@ window.CLI_SHOWCASE_DATA = {
           ],
           "heavy": true,
           "weight_category": "network",
-          "snippet": "infracost breakdown --path . --format json",
+          "snippet": "infracost scan . --json",
           "role_ko": "클라우드 월간 비용 예측 JSON 산출",
           "preserves_type": false
         },
@@ -1339,7 +1339,7 @@ window.CLI_SHOWCASE_DATA = {
           ],
           "heavy": true,
           "weight_category": "build",
-          "snippet": "hyperfine --export-json - 'cli-catalog list --kind self --json'",
+          "snippet": "hyperfine --style none --export-json - 'cli-catalog list --kind self --json'",
           "role_ko": "명령줄 실행 시간 통계 벤치마크",
           "preserves_type": false
         },
@@ -1354,7 +1354,7 @@ window.CLI_SHOWCASE_DATA = {
           ],
           "heavy": true,
           "weight_category": "build",
-          "snippet": "k6 run --out json=- script.js",
+          "snippet": "k6 run --quiet --summary-mode=disabled --out json=- script.js",
           "role_ko": "부하 테스트 지표 NDJSON 스트리밍",
           "preserves_type": false
         },
@@ -1808,7 +1808,8 @@ window.CLI_SHOWCASE_DATA = {
             "srs-path:lines",
             "header-path:lines",
             "dia-path:lines",
-            "text-report:lines"
+            "text-report:lines",
+            "text-findings:lines"
           ],
           "out_types": [
             "self-tool-list:lines-sorted",
@@ -1817,7 +1818,8 @@ window.CLI_SHOWCASE_DATA = {
             "srs-path:lines-sorted",
             "header-path:lines-sorted",
             "dia-path:lines-sorted",
-            "text-report:lines-sorted"
+            "text-report:lines-sorted",
+            "text-findings:lines-sorted"
           ],
           "heavy": false,
           "weight_category": "light",
@@ -1845,6 +1847,9 @@ window.CLI_SHOWCASE_DATA = {
             ],
             "text-report:lines": [
               "text-report:lines-sorted"
+            ],
+            "text-findings:lines": [
+              "text-findings:lines-sorted"
             ]
           }
         },
@@ -1875,10 +1880,12 @@ window.CLI_SHOWCASE_DATA = {
           "kind": "builtin",
           "stage": 1,
           "in_types": [
-            "text-report:lines"
+            "text-report:lines",
+            "text-findings:lines"
           ],
           "out_types": [
-            "text-report:lines"
+            "text-report:lines",
+            "text-findings:lines"
           ],
           "heavy": false,
           "weight_category": "light",
@@ -1899,6 +1906,7 @@ window.CLI_SHOWCASE_DATA = {
             "header-path:lines",
             "dia-path:lines",
             "text-report:lines",
+            "text-findings:lines",
             "self-tool-list:ndjson",
             "task-list:ndjson",
             "srs-path:ndjson",
@@ -1915,6 +1923,7 @@ window.CLI_SHOWCASE_DATA = {
             "header-path:lines",
             "dia-path:lines",
             "text-report:lines",
+            "text-findings:lines",
             "self-tool-list:ndjson",
             "task-list:ndjson",
             "srs-path:ndjson",
@@ -2218,7 +2227,7 @@ window.CLI_SHOWCASE_DATA = {
           "heavy": false,
           "weight_category": "light",
           "snippet": "jq '{tool, verdict, summary}'",
-          "role_ko": "AE-01 5키 봉투 핵심 판정·요약 추출",
+          "role_ko": "AE-01 6키 봉투 핵심 판정·요약 추출",
           "preserves_type": false
         },
         {
@@ -2311,7 +2320,8 @@ window.CLI_SHOWCASE_DATA = {
             "srs-doc:md",
             "py-src:text",
             "sh-src:text",
-            "text-report:lines"
+            "text-report:lines",
+            "text-findings:lines"
           ],
           "out_types": [],
           "heavy": false,
@@ -2333,6 +2343,7 @@ window.CLI_SHOWCASE_DATA = {
             "header-path:lines",
             "dia-path:lines",
             "text-report:lines",
+            "text-findings:lines",
             "self-tool-list:lines-sorted",
             "all-tool-list:lines-sorted",
             "task-list:lines-sorted",
@@ -2340,6 +2351,7 @@ window.CLI_SHOWCASE_DATA = {
             "header-path:lines-sorted",
             "dia-path:lines-sorted",
             "text-report:lines-sorted",
+            "text-findings:lines-sorted",
             "self-tool-list:ndjson",
             "task-list:ndjson",
             "srs-path:ndjson",
@@ -2372,6 +2384,7 @@ window.CLI_SHOWCASE_DATA = {
             "header-path:lines",
             "dia-path:lines",
             "text-report:lines",
+            "text-findings:lines",
             "self-tool-list:lines-sorted",
             "all-tool-list:lines-sorted",
             "task-list:lines-sorted",
@@ -2379,6 +2392,7 @@ window.CLI_SHOWCASE_DATA = {
             "header-path:lines-sorted",
             "dia-path:lines-sorted",
             "text-report:lines-sorted",
+            "text-findings:lines-sorted",
             "self-tool-list:ndjson",
             "task-list:ndjson",
             "srs-path:ndjson",
@@ -2411,6 +2425,7 @@ window.CLI_SHOWCASE_DATA = {
             "header-path:lines",
             "dia-path:lines",
             "text-report:lines",
+            "text-findings:lines",
             "self-tool-list:lines-sorted",
             "all-tool-list:lines-sorted",
             "task-list:lines-sorted",
@@ -2418,6 +2433,7 @@ window.CLI_SHOWCASE_DATA = {
             "header-path:lines-sorted",
             "dia-path:lines-sorted",
             "text-report:lines-sorted",
+            "text-findings:lines-sorted",
             "self-tool-list:ndjson",
             "task-list:ndjson",
             "srs-path:ndjson",
@@ -2446,7 +2462,8 @@ window.CLI_SHOWCASE_DATA = {
             "srs-path:lines-sorted",
             "header-path:lines-sorted",
             "dia-path:lines-sorted",
-            "text-report:lines-sorted"
+            "text-report:lines-sorted",
+            "text-findings:lines-sorted"
           ],
           "out_types": [],
           "heavy": false,
@@ -4041,51 +4058,45 @@ window.CLI_SHOWCASE_DATA = {
         ],
         "s0:vulture": [
           {
-            "to": "s1:grep-lines",
-            "types": [
-              "text-report:lines"
-            ]
-          },
-          {
             "to": "s1:sort-lines",
             "types": [
-              "text-report:lines"
+              "text-findings:lines"
             ]
           },
           {
             "to": "s1:awk-col1",
             "types": [
-              "text-report:lines"
+              "text-findings:lines"
             ]
           },
           {
             "to": "s1:head-slice",
             "types": [
-              "text-report:lines"
+              "text-findings:lines"
             ]
           },
           {
             "to": "s3:bat-view",
             "types": [
-              "text-report:lines"
+              "text-findings:lines"
             ]
           },
           {
             "to": "s3:wc-count",
             "types": [
-              "text-report:lines"
+              "text-findings:lines"
             ]
           },
           {
             "to": "s3:head-preview",
             "types": [
-              "text-report:lines"
+              "text-findings:lines"
             ]
           },
           {
             "to": "s3:tail-latest",
             "types": [
-              "text-report:lines"
+              "text-findings:lines"
             ]
           }
         ],
@@ -5364,6 +5375,7 @@ window.CLI_SHOWCASE_DATA = {
               "self-tool-list:lines-sorted",
               "srs-path:lines-sorted",
               "task-list:lines-sorted",
+              "text-findings:lines-sorted",
               "text-report:lines-sorted"
             ]
           },
@@ -5376,6 +5388,7 @@ window.CLI_SHOWCASE_DATA = {
               "self-tool-list:lines-sorted",
               "srs-path:lines-sorted",
               "task-list:lines-sorted",
+              "text-findings:lines-sorted",
               "text-report:lines-sorted"
             ]
           },
@@ -5388,6 +5401,7 @@ window.CLI_SHOWCASE_DATA = {
               "self-tool-list:lines-sorted",
               "srs-path:lines-sorted",
               "task-list:lines-sorted",
+              "text-findings:lines-sorted",
               "text-report:lines-sorted"
             ]
           },
@@ -5400,6 +5414,7 @@ window.CLI_SHOWCASE_DATA = {
               "self-tool-list:lines-sorted",
               "srs-path:lines-sorted",
               "task-list:lines-sorted",
+              "text-findings:lines-sorted",
               "text-report:lines-sorted"
             ]
           }
@@ -5466,24 +5481,28 @@ window.CLI_SHOWCASE_DATA = {
           {
             "to": "s3:bat-view",
             "types": [
+              "text-findings:lines",
               "text-report:lines"
             ]
           },
           {
             "to": "s3:wc-count",
             "types": [
+              "text-findings:lines",
               "text-report:lines"
             ]
           },
           {
             "to": "s3:head-preview",
             "types": [
+              "text-findings:lines",
               "text-report:lines"
             ]
           },
           {
             "to": "s3:tail-latest",
             "types": [
+              "text-findings:lines",
               "text-report:lines"
             ]
           }
@@ -5553,6 +5572,7 @@ window.CLI_SHOWCASE_DATA = {
           {
             "to": "s3:bat-view",
             "types": [
+              "text-findings:lines",
               "text-report:lines"
             ]
           },
@@ -5572,6 +5592,7 @@ window.CLI_SHOWCASE_DATA = {
               "srs-path:ndjson",
               "task-list:lines",
               "task-list:ndjson",
+              "text-findings:lines",
               "text-report:lines"
             ]
           },
@@ -5591,6 +5612,7 @@ window.CLI_SHOWCASE_DATA = {
               "srs-path:ndjson",
               "task-list:lines",
               "task-list:ndjson",
+              "text-findings:lines",
               "text-report:lines"
             ]
           },
@@ -6709,11 +6731,11 @@ window.CLI_SHOWCASE_DATA = {
     {
       "cmd": "jq",
       "kind": "oss",
-      "origin": "oss-bundle",
+      "origin": "os-builtin",
       "domain": "pipe",
       "language": "external",
       "repo": "",
-      "summary": "오픈소스 고정 번들(@oss) JSON 스트림 질의·변환 파이프 프로세서",
+      "summary": "macOS 기본 시스템(/usr/bin/jq) JSON 스트림 질의·변환 파이프 프로세서",
       "formats": [],
       "stdin_flag": null,
       "stdin_types": [],
@@ -6977,7 +6999,7 @@ window.CLI_SHOWCASE_DATA = {
         "status-report"
       ],
       "examples": [
-        "central-docs --launchd-status --json",
+        "central-docs -f decision --json",
         "central-docs -f decision --format ndjson | jq -r '.path'"
       ]
     },
@@ -7205,7 +7227,7 @@ window.CLI_SHOWCASE_DATA = {
         "audit-report"
       ],
       "examples": [
-        "source-header lint --strict --json .",
+        "source-header lint --strict --json dev-tools/source-header",
         "eng-standards list --format ndjson | source-header lint --from-stdin --json"
       ]
     },

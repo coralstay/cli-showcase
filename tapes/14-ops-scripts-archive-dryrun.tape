@@ -18,13 +18,13 @@ Type "upkeep scripts --format ndjson | source-header status --from-stdin --json 
 Enter
 Sleep 2200ms
 
-Type "# 2. Check central-docs daemon status and toolchain uninstall dry-run"
+Type "# 2. Check optional launchd daemon status (FAIL if uninstalled) & uninstall dry-run"
 Enter
 Sleep 250ms
-Type "central-docs --launchd-status --json | jq '{tool, command, verdict, installed: .summary.installed}'"
+Type "(central-docs --launchd-status --json || true) | jq '{tool, command, verdict, installed: .summary.installed}'"
 Enter
 Sleep 2000ms
-Type "dev-toolchain-uninstall --dry-run --yes --json 2>/dev/null | jq '{tool, command, verdict, summary}'"
+Type "dev-toolchain-uninstall --dry-run --yes --json | jq '{tool, command, verdict, summary}'"
 Enter
 Hide
 Wait+Screen@35s /validation_exit_code/

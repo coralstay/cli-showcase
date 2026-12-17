@@ -18,7 +18,7 @@ Type "cli-catalog list --kind self | head -n 9"
 Enter
 Sleep 1800ms
 
-Type "# 2. Pipe catalog entries into black-box contract auditor (CLI-01..CLI-09)"
+Type "# 2. Pipe top 5 catalog entries into 7-rule stdin audit (CLI-01..05, 08..09)"
 Enter
 Sleep 250ms
 Type "cli-catalog list --kind self --json | jq -r '.items[:5][].cmd' | cli-audit --from-stdin --jobs 4 --help-contract --broken-pipe --strict --json | jq '{tool, verdict, summary}'"

@@ -11,10 +11,10 @@ Enter
 Sleep 400ms
 Show
 
-Type "# 1. Query open Backlog.md tasks with BACKLOG_CWD and slice top lines"
+Type "# 1. Query open (To Do) Backlog.md tasks with BACKLOG_CWD and slice top lines"
 Enter
 Sleep 250ms
-Type "BACKLOG_CWD=coralstay-software-factory/components/claude-code-agile-hooks backlog task list --plain --limit 10 | grep -v '^$' | head -n 6"
+Type "BACKLOG_CWD=coralstay-software-factory/components/claude-code-agile-hooks backlog task list -s 'To Do' --plain --limit 10 | grep -v '^$' | head -n 6"
 Enter
 Sleep 4000ms
 

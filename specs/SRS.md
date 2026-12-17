@@ -34,11 +34,11 @@ updated_date: '2026-12-17'
 | ID | 우선순위 | EARS 유형 | 요구사항 명세 (`RFC 2119` 규범 동사 필수) | 상위 목표 | 검증 식별자 (`Verify`) |
 | :---: | :---: | :---: | :--- | :---: | :--- |
 | `FR-001` | `P0` | `Ubiquitous` | `build_site.py`는 항상 단일 정본 카탈로그의 3계층 명령(`self`, `oss`, `builtin`)과 파이프 레시피를 읽어 결정론적으로 정렬된 `docs/data.json`을 반드시 생성해야 한다. | `G-001` | `TEST-003` |
-| `FR-002` | `P0` | `Event-Driven` | 사용자가 `--dry-run` 옵션을 지정해 `build_site.py`를 실행할 때, `build_site.py`는 디스크 파일을 변경하지 않고 예정 변경 목록과 표준 5키 JSON 봉투를 반드시 출력해야 한다. | `G-001` | `TEST-004` |
+| `FR-002` | `P0` | `Event-Driven` | 사용자가 `--dry-run` 옵션을 지정해 `build_site.py`를 실행할 때, `build_site.py`는 디스크 파일을 변경하지 않고 예정 변경 목록과 표준 6키 JSON 봉투를 반드시 출력해야 한다. | `G-001` | `TEST-004` |
 | `FR-003` | `P0` | `Event-Driven` | 사용자가 `--check` 옵션을 지정해 `build_site.py`를 실행할 때, `build_site.py`는 `docs/index.html`, `docs/data.json`, 16종 `GIF` 파일 존재 여부, 카탈로그 도구 수 일치 여부를 반드시 검증해야 한다. | `G-002` | `TEST-005` |
 | `FR-004` | `P0` | `Unwanted-Behavior` | 만약 필수 `GIF` 파일이 누락되거나 `docs/data.json`에 로컬 사용자 절대 경로가 포함되면, `build_site.py --check`는 실패 항목을 보고하고 종료 코드 `1`로 반드시 종료해야 한다. | `G-003` | `TEST-006` |
 | `FR-005` | `P0` | `Ubiquitous` | `build_site.py`는 항상 수집된 실측 명령 출력과 경로 문자열에서 로컬 홈 디렉터리 경로(`/Users/<user>`)를 `~` 표기로 반드시 치환해야 한다. | `G-003` | `TEST-007` |
-| `FR-006` | `P1` | `Ubiquitous` | 정적 웹페이지(`docs/index.html`, `docs/app.js`)는 항상 16개 실전 시나리오 `GIF` 카드, 파이프 명령어 복사 기능, 3계층 76종 도구 검색·필터, 파이프 호환성 매트릭스를 반드시 렌더링해야 한다. | `G-002` | `TEST-008`, `TEST-012` |
+| `FR-006` | `P1` | `Ubiquitous` | 정적 웹페이지(`docs/index.html`, `docs/app.js`)는 항상 결정론적 도구 목적 선언, 4대 아키텍처 패턴 및 인라인 SVG 다이어그램, 16개 실전 시나리오 `GIF` 카드, 파이프 명령어 복사 기능, 3계층 76종 도구 검색·필터, 파이프 호환성 매트릭스를 반드시 렌더링해야 한다. | `G-002` | `TEST-008`, `TEST-012` |
 | `FR-007` | `P0` | `Unwanted-Behavior` | 만약 하류 표준 출력 파이프가 닫히면, `build_site.py`는 표준 오류에 트레이스백을 남기지 않고 종료 코드 `141`로 반드시 종료해야 한다. | `G-003` | `TEST-009` |
 | `FR-008` | `P1` | `Ubiquitous` | `pipe_dp.py`는 항상 전선 포맷·타입 보존 4단계 단방향 비순환 그래프에서 상향식 비트마스크 동적 계획법으로 3비트 계층 조합(`self`, `self+oss`, `self+builtin`, `self+oss+builtin`)별·경량/무거움별 중복 `0건`의 유효 파이프 경로 수를 반드시 산출해야 한다. | `G-002` | `TEST-011`, `TEST-012` |
 

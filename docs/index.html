@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none';">
-  <title>이러한 명령줄 도구로 인공지능이 할 수 있는 일들 — coralstay cli-showcase</title>
-  <meta name="description" content="단일 정본 카탈로그, 파이프 전용 통신(AE-09), 9대 블랙박스 계약(CLI-01~CLI-09)과 전선 포맷 기반 비트마스크 동적 계획법으로 검증한 인공지능 에이전트 결정론적 자동화 실측 쇼케이스">
+  <title>결정론적 명령줄 인터페이스 도구 모음 — coralstay cli-showcase</title>
+  <meta name="description" content="소프트웨어 공학을 결정론적으로 만들기 위해 설계한 명령줄 도구 모음: 파이프 앤 필터 아키텍처, 유닉스 철학, 6키 JSON 봉투 계약, 타입 검증 도구 합성(CodeAct)과 16종 실측 GIF 쇼케이스">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -18,25 +19,26 @@
         <span class="brand-text">coralstay / cli-showcase</span>
       </a>
       <nav class="site-nav" aria-label="주요 섹션">
+        <a href="#architecture">아키텍처·패턴</a>
         <a href="#scenarios">실행 GIF <span id="nav-scenarios">16</span>종</a>
         <a href="#dp-explorer">동적 계획법 경로 (<span id="nav-dp-total">...</span>)</a>
         <a href="#catalog">3계층 도구 <span id="nav-cmd-total">...</span>종</a>
         <a href="#pipe-matrix">파이프 호환성</a>
         <a href="#standards">공학 표준</a>
       </nav>
-      <button type="button" id="theme-toggle" class="btn-ghost" aria-label="색상 테마 전환">라이트 모드</button>
+      <button type="button" id="theme-toggle" class="btn-ghost">라이트 모드</button>
     </div>
   </header>
 
   <main id="top">
     <section class="hero">
       <div class="container">
-        <p class="eyebrow">단일 정본 카탈로그 · 파이프 전용 통신(AE-09) · 결정론적 9대 계약(CLI-01 ~ CLI-09)</p>
-        <h1>이러한 명령줄 도구로<br>인공지능이 할 수 있는 일들</h1>
+        <p class="eyebrow">결정론적 소프트웨어 공학 도구 모음 · 단일 정본 카탈로그 · 파이프 전용 통신(AE-09) · 9대 계약(CLI-01 ~ CLI-09)</p>
+        <h1>결정론적 개발을 위한<br>명령줄 도구 조립 쇼케이스</h1>
         <p class="hero-lead">
-          확률적 언어 모델이 추측으로 파일을 고치지 않고, 표준 입력·표준 출력 파이프와
-          <strong>JSON / 줄바꿈 구분 JSON 스트리밍</strong>으로 도구를 조합해
-          탐색·계획·린트·감사·운영 점검을 결정론적으로 끝내는 실측 화면 모음입니다.
+          <strong>이 명령줄 인터페이스(CLI) 도구 모음의 목적은 확률적 추측에 의존하는 인공지능 개발 과정을 결정론적(Deterministic)으로 만드는 것입니다.</strong>
+          표준 입력·표준 출력 파이프와 <strong>JSON / 줄바꿈 구분 JSON 스트리밍</strong>으로 도구를 조립해
+          탐색·계획·린트·감사·운영 점검을 매번 동일한 규격과 종료 코드로 끝내는 실측 화면 모음입니다.
         </p>
 
         <div class="kpi-grid" id="kpi-grid" aria-label="워크스페이스 명령줄 도구 요약 지표">
@@ -84,6 +86,261 @@
       </div>
     </section>
 
+    <section id="architecture" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>결정론적 명령줄 도구 조립 아키텍처와 4대 설계 패턴</h2>
+          <p>
+            개별 명령줄 도구가 결정론적 결과를 보장하도록 만든 뒤, 아래 4가지 소프트웨어 아키텍처·인공지능 에이전트 패턴을 결합해
+            형식 불일치와 추측 없는 파이프라인 합성을 완성했습니다.
+          </p>
+        </div>
+
+        <div class="arch-pattern-grid">
+          <article class="arch-card">
+            <div class="arch-card-head">
+              <span class="scenario-badge">Pattern 01</span>
+              <span class="chip chip-pass">4단계 단방향 비순환 그래프</span>
+            </div>
+            <h3>파이프 앤 필터 아키텍처 (Pipes and Filters Architecture)</h3>
+            <p class="arch-summary">
+              <strong>핵심 개념:</strong> 데이터 처리를 독립적인 단계(Filter)로 나누고, 각 단계를 표준 데이터 통로(Pipe, <code>|</code>)로 연결하는 고전 소프트웨어 아키텍처 패턴입니다.
+            </p>
+            <p class="arch-apply">
+              <strong>적용 방식:</strong> 4단계 단방향 비순환 그래프(원천 생성 → 필터·추출 → 검증·계획·빌드 → 집계·요약)가 이 패턴의 구현체입니다.
+              각 도구는 앞 도구의 내부 구현을 몰라도 정해진 전선 포맷 입력만 받아 다음 단계로 넘깁니다.
+            </p>
+          </article>
+
+          <article class="arch-card">
+            <div class="arch-card-head">
+              <span class="scenario-badge">Pattern 02</span>
+              <span class="chip chip-pass">12-Factor CLI · clig.dev</span>
+            </div>
+            <h3>유닉스 철학 (Unix Philosophy) 및 클라우드 네이티브 명령줄 인터페이스 패턴</h3>
+            <p class="arch-summary">
+              <strong>핵심 개념:</strong> <em>“한 가지 일만 아주 잘하는 작은 프로그램을 만들고, 텍스트 또는 JSON 스트림을 통해 서로 협력하게 하라”</em>는 유닉스의 핵심 설계 사상입니다.
+            </p>
+            <p class="arch-apply">
+              <strong>적용 방식:</strong> 기계(인공지능 에이전트)가 모호함 없이 파싱할 수 있도록 표준 입력(<code>stdin</code>)·표준 출력(<code>stdout</code>)으로
+              <strong>줄바꿈 구분 JSON (NDJSON)</strong> 스트리밍을 주고받으며, 진단·오류 메시지는 반드시 표준 오류(<code>stderr</code>)로 분리합니다.
+            </p>
+          </article>
+
+          <article class="arch-card">
+            <div class="arch-card-head">
+              <span class="scenario-badge">Pattern 03</span>
+              <span class="chip chip-pass">CLI-07 · Fail-Closed</span>
+            </div>
+            <h3>봉투 패턴 (Envelope Pattern) 및 계약 기반 설계 (Design by Contract)</h3>
+            <p class="arch-summary">
+              <strong>핵심 개념:</strong> 도구끼리 데이터를 주고받을 때 알맹이(<code>items</code>)만 던지지 않고 상태·버전·판정 메타데이터가 담긴 일정한 규격의 겉봉투(<strong>표준 6키 JSON 봉투</strong>)로 감싸 보내는 패턴입니다.
+            </p>
+            <p class="arch-apply">
+              <strong>적용 방식:</strong> <code>JSON Schema Draft 2020-12 (CLI-07)</code> 계약을 결합해
+              “규격을 지키지 않은 데이터는 다음 파이프로 절대 넘기지 않는다”는 실패 닫힘(Fail-Closed) 계약을 강제합니다.
+            </p>
+          </article>
+
+          <article class="arch-card">
+            <div class="arch-card-head">
+              <span class="scenario-badge">Pattern 04</span>
+              <span class="chip chip-pass">Typed CodeAct · Bitmask DP</span>
+            </div>
+            <h3>인공지능 에이전트의 코드 실행·도구 합성 패턴 (Tool Composition / CodeAct)</h3>
+            <p class="arch-summary">
+              <strong>핵심 개념:</strong> 수십 개의 함수를 하나씩 호출(Function Calling)하며 문맥 창을 낭비하는 대신, 에이전트가 직접 셸 파이프라인 조합식(<code>A | B | C</code>)을 한 번에 실행하게 만드는 패턴입니다.
+            </p>
+            <p class="arch-apply">
+              <strong>적용 방식:</strong> 한발 더 나아가 에이전트가 임의 파이프를 추측 조립하지 못하도록
+              <strong><span id="arch-wire-types">-</span>종 전선 포맷 타입 시스템</strong>과 <strong>비트마스크 동적 계획법</strong>으로 사전 증명된
+              <strong><span id="arch-dp-total">-</span>종</strong>(경량 <span id="arch-dp-light">-</span> · 고비용 <span id="arch-dp-heavy">-</span>) 조립식 레시피만 제공합니다.
+            </p>
+          </article>
+        </div>
+
+        <div class="arch-diagram-stack">
+          <figure class="arch-diagram-card">
+            <figcaption class="arch-diagram-caption">
+              <strong>다이어그램 1 · 결정론적 4대 패턴 통합 아키텍처</strong>
+              <span>타입 검증 도구 합성(제어 평면) → 4단계 파이프 앤 필터(데이터 평면) → 표준 스트림·종료 코드 채널 분리</span>
+            </figcaption>
+            <div class="arch-svg-wrap">
+              <svg class="arch-svg" viewBox="0 0 1120 430" role="img" aria-labelledby="svg-arch-1-title svg-arch-1-desc">
+                <title id="svg-arch-1-title">결정론적 명령줄 도구 4대 패턴 통합 아키텍처 다이어그램</title>
+                <desc id="svg-arch-1-desc">상단 제어 평면에서 인공지능 에이전트와 비트마스크 동적 계획법 타입 검증기가 유효 파이프라인을 합성하고, 중단 4단계 파이프 앤 필터 단방향 비순환 그래프가 6키 JSON 봉투 계약 게이트를 거쳐 데이터를 처리하며, 하단에서 표준 출력과 표준 오류 및 결정론적 종료 코드를 분리하는 구조도입니다.</desc>
+                <defs>
+                  <marker id="arch-arrow-accent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" class="svg-marker-accent"/>
+                  </marker>
+                  <marker id="arch-arrow-pass" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" class="svg-marker-pass"/>
+                  </marker>
+                </defs>
+
+                <rect x="16" y="14" width="1088" height="106" rx="14" class="svg-band"/>
+                <text x="34" y="38" class="svg-band-label">CONTROL PLANE · PATTERN 04 · AI AGENT TOOL COMPOSITION / TYPED CODEACT</text>
+
+                <rect x="34" y="50" width="290" height="56" rx="10" class="svg-box svg-box-accent"/>
+                <text x="50" y="73" class="svg-box-title">인공지능 에이전트 (CodeAct)</text>
+                <text x="50" y="93" class="svg-box-sub">추측 편집 금지 · 단일 파이프라인 조립</text>
+
+                <line x1="324" y1="78" x2="386" y2="78" class="svg-edge-accent" marker-end="url(#arch-arrow-accent)"/>
+
+                <rect x="394" y="50" width="340" height="56" rx="10" class="svg-box svg-box-pass"/>
+                <text x="410" y="73" class="svg-box-title">전선 포맷 타입 시스템 + 비트마스크 DP 증명기</text>
+                <text x="410" y="93" class="svg-box-sub">단일 정본 카탈로그 · 중복 0건 · 형식 불일치 0건</text>
+
+                <line x1="734" y1="78" x2="796" y2="78" class="svg-edge-pass" marker-end="url(#arch-arrow-pass)"/>
+
+                <rect x="804" y="50" width="282" height="56" rx="10" class="svg-box"/>
+                <text x="820" y="73" class="svg-box-title">검증된 파이프라인 조합식</text>
+                <text x="820" y="93" class="svg-code">Stage 0 | 1 | 2 | 3 (4-Stage DAG)</text>
+
+                <line x1="945" y1="106" x2="945" y2="140" class="svg-edge-pass" marker-end="url(#arch-arrow-pass)"/>
+
+                <rect x="16" y="144" width="1088" height="152" rx="14" class="svg-band"/>
+                <text x="34" y="168" class="svg-band-label">DATA PLANE · PATTERN 01 &amp; 03 · PIPES AND FILTERS (4-STAGE DAG) + 6-KEY ENVELOPE CONTRACT</text>
+
+                <rect x="34" y="184" width="222" height="94" rx="10" class="svg-box"/>
+                <text x="48" y="206" class="svg-stage-tag">STAGE 0 · SOURCE</text>
+                <text x="48" y="228" class="svg-box-title">원천 생성 필터</text>
+                <text x="48" y="247" class="svg-code">cli-catalog · work-order</text>
+                <text x="48" y="264" class="svg-code">rg · find · git · cat</text>
+
+                <line x1="256" y1="231" x2="302" y2="231" class="svg-edge-accent" marker-end="url(#arch-arrow-accent)"/>
+                <text x="279" y="220" text-anchor="middle" class="svg-wire-label">NDJSON</text>
+
+                <rect x="310" y="184" width="222" height="94" rx="10" class="svg-box"/>
+                <text x="324" y="206" class="svg-stage-tag">STAGE 1 · TRANSFORM</text>
+                <text x="324" y="228" class="svg-box-title">필터·추출·정렬</text>
+                <text x="324" y="247" class="svg-code">jq · yq · sed · awk</text>
+                <text x="324" y="264" class="svg-code">sort · grep · head</text>
+
+                <line x1="532" y1="231" x2="578" y2="231" class="svg-edge-pass" marker-end="url(#arch-arrow-pass)"/>
+                <text x="555" y="220" text-anchor="middle" class="svg-wire-label">CLI-07</text>
+
+                <rect x="586" y="184" width="222" height="94" rx="10" class="svg-box svg-box-pass"/>
+                <text x="600" y="206" class="svg-stage-tag">STAGE 2 · VERIFY / BUILD</text>
+                <text x="600" y="228" class="svg-box-title">검증·계획·빌드</text>
+                <text x="600" y="247" class="svg-code">cli-audit · req-lint</text>
+                <text x="600" y="264" class="svg-code">source-header · conftest</text>
+
+                <line x1="808" y1="231" x2="854" y2="231" class="svg-edge-accent" marker-end="url(#arch-arrow-accent)"/>
+                <text x="831" y="220" text-anchor="middle" class="svg-wire-label">6-Key</text>
+
+                <rect x="862" y="184" width="224" height="94" rx="10" class="svg-box svg-box-accent"/>
+                <text x="876" y="206" class="svg-stage-tag">STAGE 3 · SINK / GATE</text>
+                <text x="876" y="228" class="svg-box-title">집계·요약·게이트</text>
+                <text x="876" y="247" class="svg-code">jq · yq · wc · uniq</text>
+                <text x="876" y="264" class="svg-code">verdict == PASS 게이트</text>
+
+                <rect x="16" y="316" width="1088" height="100" rx="14" class="svg-band"/>
+                <text x="34" y="340" class="svg-band-label">STREAM HYGIENE · PATTERN 02 · UNIX PHILOSOPHY &amp; CLOUD-NATIVE 12-FACTOR CLI (CLI-01 ~ CLI-09)</text>
+
+                <rect x="34" y="352" width="336" height="50" rx="9" class="svg-box svg-box-pass"/>
+                <text x="50" y="373" class="svg-box-title">표준 출력 (stdout) — 기계 데이터 전용</text>
+                <text x="50" y="391" class="svg-box-sub">순수 RFC 8259 JSON / NDJSON · 비데이터 로그 0B</text>
+
+                <rect x="392" y="352" width="336" height="50" rx="9" class="svg-box svg-box-warn"/>
+                <text x="408" y="373" class="svg-box-title">표준 오류 (stderr) — 진단·오류 격리</text>
+                <text x="408" y="391" class="svg-box-sub">경고·오류 메시지 완전 분리 · NO_COLOR=1 준수</text>
+
+                <rect x="750" y="352" width="336" height="50" rx="9" class="svg-box svg-box-accent"/>
+                <text x="766" y="373" class="svg-box-title">결정론적 종료 코드 계약 (POSIX)</text>
+                <text x="766" y="391" class="svg-code">0 PASS · 1 FAIL · 2 USAGE · 141 SIGPIPE</text>
+              </svg>
+            </div>
+          </figure>
+
+          <figure class="arch-diagram-card">
+            <figcaption class="arch-diagram-caption">
+              <strong>다이어그램 2 · 반복 함수 호출 대 타입 검증 파이프 합성 비교 및 표준 6키 JSON 봉투 계약 게이트</strong>
+              <span>다중 왕복 문맥 낭비 해소(왼쪽)와 계약 위반 즉시 차단(Fail-Closed) 메커니즘(오른쪽)</span>
+            </figcaption>
+            <div class="arch-svg-wrap">
+              <svg class="arch-svg" viewBox="0 0 1120 356" role="img" aria-labelledby="svg-arch-2-title svg-arch-2-desc">
+                <title id="svg-arch-2-title">함수 호출 대비 파이프 합성 비교 및 6키 JSON 봉투 계약 게이트 다이어그램</title>
+                <desc id="svg-arch-2-desc">왼쪽은 기존 다중 함수 호출 왕복과 타입 검증 파이프 1회 실행을 비교하고, 오른쪽은 schema_version, tool, command, verdict, summary, items 6개 필드로 구성된 JSON 봉투가 JSON Schema Draft 2020-12 계약 게이트를 거쳐 PASS 시 다음 필터로 전달되고 위반 시 Fail-Closed로 즉시 차단되는 흐름을 보여줍니다.</desc>
+                <defs>
+                  <marker id="arch-arrow-2-accent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" class="svg-marker-accent"/>
+                  </marker>
+                  <marker id="arch-arrow-2-pass" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" class="svg-marker-pass"/>
+                  </marker>
+                  <marker id="arch-arrow-2-warn" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" class="svg-marker-warn"/>
+                  </marker>
+                </defs>
+
+                <rect x="16" y="14" width="524" height="328" rx="14" class="svg-band"/>
+                <text x="34" y="38" class="svg-band-label">PATTERN 04 · FUNCTION CALLING VS TYPED CODEACT</text>
+
+                <rect x="34" y="54" width="488" height="122" rx="10" class="svg-box svg-box-warn"/>
+                <text x="50" y="77" class="svg-box-title">기존 반복 함수 호출 (N회 왕복 · 문맥 낭비)</text>
+                <text x="50" y="98" class="svg-code">LLM → call(A) → 원문 누적 → LLM → call(B) → 원문 누적 → call(C)</text>
+                <text x="50" y="122" class="svg-box-sub">• 매 호출마다 중간 결과 전체가 문맥 창에 쌓여 토큰·지연 급증</text>
+                <text x="50" y="142" class="svg-box-sub">• 다음 도구 입력 형식을 언어 모델이 매번 확률적으로 재조립</text>
+                <text x="50" y="162" class="svg-box-sub">• 같은 입력에도 호출 순서·파싱 결과가 흔들리는 비결정성 발생</text>
+
+                <rect x="34" y="194" width="488" height="130" rx="10" class="svg-box svg-box-pass"/>
+                <text x="50" y="217" class="svg-box-title">타입 검증 파이프 합성 (Typed CodeAct · 1회 결정론적 실행)</text>
+                <text x="50" y="239" class="svg-code">LLM → A --format ndjson | B --from-stdin | jq '{verdict}'</text>
+                <text x="50" y="264" class="svg-box-sub">• 전선 포맷 + 비트마스크 DP로 호환성이 사전 증명된 레시피 실행</text>
+                <text x="50" y="284" class="svg-box-sub">• 대량 중간 스트림은 커널 파이프 안에서 소화하고 최종 요약만 반환</text>
+                <text x="50" y="304" class="svg-box-sub">• 동일 입력 → 동일 SHA-256 출력 및 동일 종료 코드(0/1/2/141)</text>
+
+                <rect x="560" y="14" width="544" height="328" rx="14" class="svg-band"/>
+                <text x="578" y="38" class="svg-band-label">PATTERN 03 · 6-KEY JSON ENVELOPE &amp; DESIGN BY CONTRACT GATE</text>
+
+                <rect x="578" y="54" width="234" height="270" rx="10" class="svg-box svg-box-accent"/>
+                <text x="594" y="78" class="svg-box-title">표준 6키 JSON 봉투</text>
+                <text x="594" y="96" class="svg-box-sub">cli-envelope.v1.schema.json</text>
+
+                <rect x="592" y="112" width="206" height="28" rx="6" class="svg-field"/>
+                <text x="602" y="130" class="svg-code">1. schema_version: 1</text>
+
+                <rect x="592" y="146" width="206" height="28" rx="6" class="svg-field"/>
+                <text x="602" y="164" class="svg-code">2. tool: "req-lint"</text>
+
+                <rect x="592" y="180" width="206" height="28" rx="6" class="svg-field"/>
+                <text x="602" y="198" class="svg-code">3. command: "check"</text>
+
+                <rect x="592" y="214" width="206" height="28" rx="6" class="svg-field"/>
+                <text x="602" y="232" class="svg-code">4. verdict: PASS|WARN|FAIL</text>
+
+                <rect x="592" y="248" width="206" height="28" rx="6" class="svg-field"/>
+                <text x="602" y="266" class="svg-code">5. summary: { ... }</text>
+
+                <rect x="592" y="282" width="206" height="28" rx="6" class="svg-field"/>
+                <text x="602" y="300" class="svg-code">6. items: [ ... ]</text>
+
+                <line x1="812" y1="186" x2="852" y2="186" class="svg-edge-accent" marker-end="url(#arch-arrow-2-accent)"/>
+
+                <rect x="860" y="128" width="226" height="92" rx="10" class="svg-box"/>
+                <text x="876" y="152" class="svg-stage-tag">DESIGN BY CONTRACT</text>
+                <text x="876" y="174" class="svg-box-title">계약 검증 게이트 (CLI-07)</text>
+                <text x="876" y="194" class="svg-box-sub">JSON Schema Draft 2020-12</text>
+                <text x="876" y="210" class="svg-box-sub">2 MiB 입력 상한 · UTF-8 검사</text>
+
+                <line x1="973" y1="128" x2="973" y2="108" class="svg-edge-pass" marker-end="url(#arch-arrow-2-pass)"/>
+                <rect x="860" y="54" width="226" height="46" rx="9" class="svg-box svg-box-pass"/>
+                <text x="876" y="75" class="svg-box-title">계약 충족 (PASS)</text>
+                <text x="876" y="92" class="svg-box-sub">다음 파이프 필터로 안전 전달</text>
+
+                <line x1="973" y1="220" x2="973" y2="254" class="svg-edge-warn" marker-end="url(#arch-arrow-2-warn)"/>
+                <rect x="860" y="262" width="226" height="62" rx="9" class="svg-box svg-box-warn"/>
+                <text x="876" y="284" class="svg-box-title">계약 위반 (Fail-Closed)</text>
+                <text x="876" y="302" class="svg-box-sub">파이프 즉시 차단 (exit 1 / 2)</text>
+                <text x="876" y="317" class="svg-box-sub">중간 데이터 오염·묵살 원천 방지</text>
+              </svg>
+            </div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
     <section id="scenarios" class="section">
       <div class="container">
         <div class="section-head">
@@ -122,16 +379,16 @@
         </div>
 
         <div class="table-wrap dp-summary-wrap">
-          <table class="catalog-table dp-summary-table">
+          <table class="catalog-table dp-summary-table" aria-label="계층 조합별 유효 파이프 경로 집계표">
             <thead>
               <tr>
-                <th>계층 조합 (클릭 또는 Enter로 필터)</th>
-                <th>전체 경로</th>
-                <th>경량 · 즉시 실행</th>
-                <th>무거운 빌드·스캔·쓰기</th>
-                <th>2단계</th>
-                <th>3단계</th>
-                <th>4단계</th>
+                <th scope="col">계층 조합 (버튼 클릭 또는 Enter로 필터)</th>
+                <th scope="col">전체 경로</th>
+                <th scope="col">경량 · 즉시 실행</th>
+                <th scope="col">무거운 빌드·스캔·쓰기</th>
+                <th scope="col">2단계</th>
+                <th scope="col">3단계</th>
+                <th scope="col">4단계</th>
               </tr>
             </thead>
             <tbody id="dp-summary-tbody"></tbody>
@@ -149,11 +406,15 @@
         <h3 class="sub-heading dp-sub-heading">무거운 빌드 · 보안 스캔 · 인프라 · 실커널 대표 시나리오 <span id="heading-heavy">6</span>종</h3>
         <p class="dp-sub-desc">
           디스크 쓰기·외부 렌더러 빌드·전체 취약점 스캔·커널 프로브 부착이 수반되는 무거운 파이프라인은
-          아래 안전장치(<code>--dry-run</code> · 비용 상한 · <code>SIGPIPE 141</code>)와 함께 선별 실행합니다.
+          아래 안전장치(<code>set -o pipefail</code> · <code>--dry-run</code> · 비용 상한 · <code>SIGPIPE 141</code>)와 함께 실패 닫힘(Fail-Closed)으로 실행합니다.
         </p>
         <div id="heavy-grid" class="heavy-grid"></div>
 
         <h3 class="sub-heading dp-sub-heading" id="dp-list-anchor">전체 유효 파이프 경로 실시간 전수 목록</h3>
+        <p class="dp-sub-desc">
+          참고: <code>source-header lint</code>·<code>shfmt -d</code>·<code>central-docs --launchd-status</code> 등 검증·상태 도구는 실제 위반·미설치가 존재할 때
+          정상 도메인 판정으로 종료 코드 <code>1</code>을 반환하며, <code>| head</code> 조기 절단 경로는 <code>set -o pipefail</code> 환경에서 정상 <code>SIGPIPE (141)</code>가 발생할 수 있습니다.
+        </p>
         <div class="dp-controls" id="dp-controls">
           <div class="filter-pills" id="dp-tier-pills" role="group" aria-label="계층 조합 필터">
             <button type="button" class="pill active" data-tier="self-anchored" aria-pressed="true">자체 포함 전체</button>
@@ -235,15 +496,15 @@
         </div>
 
         <div class="table-wrap">
-          <table class="catalog-table">
+          <table class="catalog-table" aria-label="3계층 명령줄 도구 전체 목록">
             <thead>
               <tr>
-                <th>명령어</th>
-                <th>계층 / 출처</th>
-                <th>도메인</th>
-                <th>출력 형식</th>
-                <th>파이프 타입 (입력 → 출력)</th>
-                <th>설명</th>
+                <th scope="col">명령어</th>
+                <th scope="col">계층 / 출처</th>
+                <th scope="col">도메인</th>
+                <th scope="col">출력 형식</th>
+                <th scope="col">파이프 타입 (입력 → 출력)</th>
+                <th scope="col">설명</th>
               </tr>
             </thead>
             <tbody id="catalog-tbody"></tbody>
@@ -259,7 +520,7 @@
           <h2>표준 파이프 호환성 매트릭스 및 검증된 레시피</h2>
           <p>
             모든 자체 명령줄 도구는 타 도구 내부 패키지 임포트·소켓·공유 메모리를 금지하고(<code>AE-09</code>),
-            오직 표준 스트림과 5키 JSON 봉투 또는 줄바꿈 구분 JSON 스트림으로만 통신합니다.
+            오직 표준 스트림과 표준 6키 JSON 봉투(<code>schema_version · tool · command · verdict · summary · items</code>) 또는 줄바꿈 구분 JSON 스트림으로만 통신합니다.
           </p>
         </div>
         <div id="matrix-grid" class="matrix-grid"></div>
@@ -286,7 +547,7 @@
           <article class="std-card">
             <h3>버퍼 및 스트리밍 위생</h3>
             <ul>
-              <li>소형 요약 결과(<code>&lt;= 1 MiB</code>): 표준 5키 JSON 봉투 일괄 출력</li>
+              <li>소형 요약 결과(<code>&lt;= 1 MiB</code>): 표준 6키 JSON 봉투 일괄 출력</li>
               <li>대규모 디렉토리·목록 순회: 줄바꿈 구분 JSON 건별 <code>flush=True</code> 스트리밍</li>
               <li>macOS 64 KiB 파이프 버퍼·타임아웃 0바이트 유실·<code>BrokenPipeError</code> 누출 차단</li>
             </ul>
