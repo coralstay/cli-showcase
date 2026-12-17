@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <title>이러한 명령줄 도구로 인공지능이 할 수 있는 일들 — coralstay cli-showcase</title>
+  <meta name="description" content="단일 정본 카탈로그(76종), 파이프 전용 통신(AE-09), 9대 블랙박스 계약(CLI-01~CLI-09)으로 인공지능 에이전트가 수행하는 결정론적 자동화 실측 쇼케이스">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">&gt;_</span>
+        <span class="brand-text">coralstay / cli-showcase</span>
+      </a>
+      <nav class="site-nav" aria-label="주요 섹션">
+        <a href="#scenarios">실행 시나리오 6종</a>
+        <a href="#catalog">3계층 도구 76종</a>
+        <a href="#pipe-matrix">파이프 호환성</a>
+        <a href="#standards">공학 표준</a>
+      </nav>
+      <button type="button" id="theme-toggle" class="btn-ghost" aria-label="테마 전환">라이트 모드</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container">
+        <p class="eyebrow">단일 정본 카탈로그 · 파이프 전용 통신(AE-09) · 결정론적 9대 계약(CLI-01 ~ CLI-09)</p>
+        <h1>이러한 명령줄 도구로<br>인공지능이 할 수 있는 일들</h1>
+        <p class="hero-lead">
+          확률적 언어 모델이 추측으로 파일을 고치지 않고, 표준 입력·표준 출력 파이프와
+          <strong>JSON / 줄바꿈 구분 JSON 스트리밍</strong>으로 도구를 조합해
+          탐색·계획·린트·감사·운영 점검을 결정론적으로 끝내는 실측 화면 모음입니다.
+        </p>
+
+        <div class="kpi-grid" id="kpi-grid" aria-label="워크스페이스 명령줄 도구 요약 지표">
+          <div class="kpi-card">
+            <span class="kpi-value" id="kpi-self">17</span>
+            <span class="kpi-label">자체 제작 도구 (github-repo)</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-value" id="kpi-oss">39</span>
+            <span class="kpi-label">외부 고정 도구 (oss-bundle)</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-value" id="kpi-builtin">20</span>
+            <span class="kpi-label">운영체제 기본 도구 (os-builtin)</span>
+          </div>
+          <div class="kpi-card kpi-accent">
+            <span class="kpi-value" id="kpi-audit">CLI-01~09</span>
+            <span class="kpi-label">17종 전수 153/153 블랙박스 통과</span>
+          </div>
+        </div>
+
+        <div class="pipeline-strip" aria-label="파이프 아키텍처 흐름">
+          <div class="pipe-node">
+            <span class="pipe-step">Stage 1</span>
+            <strong>단일 정본 자가 탐색</strong>
+            <code>cli-catalog list --kind self --json</code>
+          </div>
+          <span class="pipe-arrow" aria-hidden="true">|</span>
+          <div class="pipe-node">
+            <span class="pipe-step">Stage 2</span>
+            <strong>스트리밍 파이프 합성</strong>
+            <code>--format ndjson | --from-stdin</code>
+          </div>
+          <span class="pipe-arrow" aria-hidden="true">|</span>
+          <div class="pipe-node">
+            <span class="pipe-step">Stage 3</span>
+            <strong>결정론적 게이트 판정</strong>
+            <code>verdict: PASS | exit 0 / 1 / 2 / 141</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="scenarios" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>실전 자동화 시나리오 6종 (실제 터미널 실행 화면)</h2>
+          <p>
+            모든 움직이는 이미지(<code>GIF</code>)는 선언형 녹화 스크립트(<code>tapes/*.tape</code>)로
+            로컬 워크스페이스에서 실제 도구를 실행해 자동 생성했습니다. 이미지를 누르면 원본 해상도로 확대됩니다.
+          </p>
+        </div>
+        <div id="scenario-grid" class="scenario-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="catalog" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>3계층 명령줄 도구 탐색기 (단일 정본 자동 동기화)</h2>
+          <p>
+            <code>bin-cli-catalog.json</code>에서 Python 생성기가 자동 추출한 전체 명령 목록입니다.
+            저장소에서 직접 제작한 도구, 외부 오픈소스 고정 번들, 운영체제 기본 명령을 명확히 구분합니다.
+          </p>
+        </div>
+
+        <div class="catalog-controls">
+          <div class="filter-pills" role="group" aria-label="계층 필터">
+            <button type="button" class="pill active" data-kind="all">전체 (<span id="count-all">76</span>)</button>
+            <button type="button" class="pill" data-kind="self">자체 제작 (<span id="count-self">17</span>)</button>
+            <button type="button" class="pill" data-kind="oss">외부 고정 (<span id="count-oss">39</span>)</button>
+            <button type="button" class="pill" data-kind="builtin">운영체제 기본 (<span id="count-builtin">20</span>)</button>
+          </div>
+          <label class="search-box">
+            <span class="sr-only">명령어·도메인·설명 검색</span>
+            <input type="search" id="catalog-search" placeholder="명령어, 도메인, 파이프 타입, 설명 검색..." autocomplete="off">
+          </label>
+        </div>
+
+        <div class="table-wrap">
+          <table class="catalog-table">
+            <thead>
+              <tr>
+                <th>명령어</th>
+                <th>계층 / 출처</th>
+                <th>도메인</th>
+                <th>출력 형식</th>
+                <th>파이프 타입 (입력 → 출력)</th>
+                <th>설명</th>
+              </tr>
+            </thead>
+            <tbody id="catalog-tbody"></tbody>
+          </table>
+        </div>
+        <p id="catalog-status" class="table-footnote"></p>
+      </div>
+    </section>
+
+    <section id="pipe-matrix" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>표준 파이프 호환성 매트릭스 및 검증된 레시피</h2>
+          <p>
+            모든 자체 명령줄 도구는 타 도구 내부 패키지 임포트·소켓·공유 메모리를 금지하고(<code>AE-09</code>),
+            오직 표준 스트림과 5키 JSON 봉투 또는 줄바꿈 구분 JSON 스트림으로만 통신합니다.
+          </p>
+        </div>
+        <div id="matrix-grid" class="matrix-grid"></div>
+        <h3 class="sub-heading">카탈로그 검증 파이프 레시피</h3>
+        <div id="recipe-list" class="recipe-list"></div>
+      </div>
+    </section>
+
+    <section id="standards" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>적용 공학 표준 및 결정론적 품질 게이트</h2>
+          <p>이 쇼케이스와 17종 자체 명령줄 도구는 아래 국제·업계 표준과 자동 검증 게이트를 통과하도록 구성했습니다.</p>
+        </div>
+        <div class="standards-grid">
+          <article class="std-card">
+            <h3>명령줄 계약 (CLI-01 ~ CLI-09)</h3>
+            <ul>
+              <li>POSIX.1-2024 §12.2 · GNU CLI · clig.dev · 12-Factor CLI · NO_COLOR</li>
+              <li>표준 6절 도움말(<code>CLI-08</code>) 및 JSON Schema Draft 2020-12(<code>CLI-07</code>)</li>
+              <li>닫힌 파이프 표준 오류 무오염·POSIX <code>141</code> 종료 및 <code>2 MiB</code> 표준 입력 상한(<code>CLI-09</code>)</li>
+            </ul>
+          </article>
+          <article class="std-card">
+            <h3>버퍼 및 스트리밍 위생</h3>
+            <ul>
+              <li>소형 요약 결과(<code>&lt;= 1 MiB</code>): 표준 5키 JSON 봉투 일괄 출력</li>
+              <li>대규모 디렉토리·목록 순회: 줄바꿈 구분 JSON 건별 <code>flush=True</code> 스트리밍</li>
+              <li>macOS 64 KiB 파이프 버퍼·타임아웃 0바이트 유실·<code>BrokenPipeError</code> 누출 차단</li>
+            </ul>
+          </article>
+          <article class="std-card">
+            <h3>생명주기 품질·보안 게이트</h3>
+            <ul>
+              <li>요구사항·양방향 추적성(ISO/IEC/IEEE 29148): <code>req-lint --strict</code> 0건 위반</li>
+              <li>정적 웹 보안(OWASP ASVS v5.0): 엄격한 Content-Security-Policy · <code>innerHTML</code> 0건 · 외부 자원 0건</li>
+              <li>단일 정본 드리프트·로컬 홈 경로 유출 검사: <code>build_site.py --check --strict</code></li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>coralstay / cli-showcase</strong> · License: <code>AGPL-3.0-only</code> ·
+        Data generated deterministically from <code>bin-cli-catalog.json</code>
+      </p>
+      <p id="catalog-meta" class="footer-meta"></p>
+    </div>
+  </footer>
+
+  <dialog id="gif-lightbox" class="lightbox" aria-label="실행 화면 확대 보기">
+    <div class="lightbox-head">
+      <strong id="lightbox-title"></strong>
+      <button type="button" id="lightbox-close" class="btn-ghost">닫기</button>
+    </div>
+    <img id="lightbox-img" alt="">
+  </dialog>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
