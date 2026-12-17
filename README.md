@@ -10,7 +10,7 @@
 1. **왜 필요한가 (`Why`)**
    - 76종 도구 카탈로그와 9대 블랙박스 계약(`CLI-01 ~ CLI-09`)이 문서와 JSON에만 있어, 인공지능 에이전트가 실제로 무엇을 자동화할 수 있는지 한눈에 체감하기 어렵습니다.
 2. **어떻게 동작하는가 (`How`)**
-   - `tapes/*.tape`: 터미널 녹화 도구 `vhs`로 실제 명령줄 파이프 6종을 결정론적 `GIF`(1200×680)로 녹화합니다.
+   - `tapes/*.tape`: 터미널 녹화 도구 `vhs`로 실제 명령줄 파이프 16종(자체 제작 17종 전수 + 외부·운영체제 조합)을 결정론적 `GIF`(1200×680)로 녹화합니다.
    - `scripts/build_site.py`: `bin-cli-catalog.json` 단일 정본과 실측 명령 출력을 읽어 로컬 홈 경로를 살균(`~`)한 `docs/data.json`을 생성합니다.
    - `docs/`: 무빌드 정적 `HTML + CSS + JavaScript`(GitHub Pages 직접 서빙, `Content-Security-Policy` 강제, `innerHTML` 0건, 외부 자원 0건).
 3. **무엇으로 확인하는가 (`Verify`)**
@@ -31,8 +31,8 @@ python3 scripts/build_site.py --capture-samples --json
 # 2. 자산·카탈로그·OWASP ASVS 정적 보안 무결성 검증
 python3 scripts/build_site.py --check --strict --json
 
-# 3. 6개 실행 화면 GIF 재생성
-for tape in tapes/0*.tape; do vhs "$tape"; done
+# 3. 16개 실행 화면 GIF 재생성
+for tape in tapes/[01]*.tape; do vhs "$tape"; done
 
 # 4. 로컬 정적 웹 미리보기
 python3 -m http.server 8080 --directory docs

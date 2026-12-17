@@ -159,15 +159,18 @@ def _capture_live_samples(workspace_root: Path) -> dict[str, str]:
     environment["PYTHONDONTWRITEBYTECODE"] = "1"
     captured: dict[str, str] = {}
     for scenario in SCENARIO_DEFINITIONS:
-        completed = subprocess.run(
-            ["/bin/bash", "-o", "pipefail", "-c", str(scenario["command"])],
-            cwd=str(workspace_root),
-            env=environment,
-            capture_output=True,
-            text=True,
-            timeout=DEFAULT_CAPTURE_TIMEOUT,
-            check=False,
-        )
+        try:
+            completed = subprocess.run(
+                ["/bin/bash", "-o", "pipefail", "-c", str(scenario["command"])],
+                cwd=str(workspace_root),
+                env=environment,
+                capture_output=True,
+                text=True,
+                timeout=DEFAULT_CAPTURE_TIMEOUT,
+                check=False,
+            )
+        except subprocess.TimeoutExpired as timeout_error:
+            raise RuntimeError(f"Scenario {scenario['id']} capture timed out after {DEFAULT_CAPTURE_TIMEOUT}s") from timeout_error
         stdout_text = completed.stdout.strip()
         if completed.returncode != 0 or not stdout_text:
             detail = completed.stderr.strip() or "empty stdout"

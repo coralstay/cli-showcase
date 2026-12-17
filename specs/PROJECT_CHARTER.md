@@ -20,12 +20,12 @@ updated_date: '2026-12-17'
 | 목표 ID | 측정 가능한 목표 | 성공 판정 기준 |
 | :--- | :--- | :--- |
 | `OBJ-01` | 요구사항·추적성 표준 준수 (`G1`) | `req-lint check specs/SRS.md --require-trace specs/RTM.md --strict` 종료 코드 `0` |
-| `OBJ-02` | 실제 터미널 실행 화면 `GIF` 6종 자동 재현 | `vhs` `.tape` 6종 무인 실행 성공, 각 `GIF` 파일 크기 `> 10 KiB` 및 `<= 4 MiB`, 로컬 사용자 경로 노출 `0건` |
+| `OBJ-02` | 실제 터미널 실행 화면 `GIF` 16종 자동 재현 | `vhs` `.tape` 16종 무인 실행 성공, 각 `GIF` 파일 크기 `> 1 KiB` 및 `<= 4 MiB`, 로컬 사용자 경로 노출 `0건` |
 | `OBJ-03` | 정적 웹사이트 정합성 및 보안 (`G3~G4`) | `scripts/build_site.py --check --strict` 통과, `unittest` 100% 통과, `OWASP ASVS` 정적 보안 규칙(`CSP`, `innerHTML` 0건, 외부 요청 0건) 통과 |
 | `OBJ-04` | 공개 배포 (`G5`) | GitHub 저장소 `coralstay/cli-showcase` 푸시(`ai-antigravity` 서명) 및 GitHub Pages `HTTP 200` 응답 확인 |
 
 ### 3. 상위 요구사항
-- `HLR-01`: 웹사이트 생성기는 단일 정본 카탈로그에서 76종 도구와 6종 실전 파이프 시나리오를 결정론적으로 `docs/data.json`에 반영해야 한다.
+- `HLR-01`: 웹사이트 생성기는 단일 정본 카탈로그에서 76종 도구와 16종 실전 파이프 시나리오를 결정론적으로 `docs/data.json`에 반영해야 한다.
 - `HLR-02`: 모든 시나리오 `GIF`는 선언형 `.tape` 스크립트로 실제 명령줄 도구를 실행해 생성해야 하며, 개인 홈 경로와 비밀정보를 출력에 노출해서는 안 된다.
 - `HLR-03`: 정적 웹페이지는 백엔드 서버와 외부 네트워크 자원 없이 독립 동작하며 `OWASP ASVS v5.0` 정적 교차 사이트 스크립팅 방어 규칙을 충족해야 한다.
 

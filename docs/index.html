@@ -18,7 +18,7 @@
         <span class="brand-text">coralstay / cli-showcase</span>
       </a>
       <nav class="site-nav" aria-label="주요 섹션">
-        <a href="#scenarios">실행 GIF <span id="nav-scenarios">6</span>종</a>
+        <a href="#scenarios">실행 GIF <span id="nav-scenarios">16</span>종</a>
         <a href="#dp-explorer">동적 계획법 경로 (<span id="nav-dp-total">...</span>)</a>
         <a href="#catalog">3계층 도구 <span id="nav-cmd-total">...</span>종</a>
         <a href="#pipe-matrix">파이프 호환성</a>
@@ -87,11 +87,21 @@
     <section id="scenarios" class="section">
       <div class="container">
         <div class="section-head">
-          <h2>실전 자동화 시나리오 <span id="heading-scenarios">6</span>종 (실제 터미널 실행 화면)</h2>
+          <h2>실전 자동화 시나리오 <span id="heading-scenarios">16</span>종 (실제 터미널 실행 화면)</h2>
           <p>
-            모든 움직이는 이미지(<code>GIF</code>)는 선언형 녹화 스크립트(<code>tapes/*.tape</code>)로
-            로컬 워크스페이스에서 실제 도구를 실행해 자동 생성했습니다. 이미지를 누르면 원본 해상도로 확대됩니다.
+            자체 제작 17종 전수(100%)와 핵심 외부·운영체제 도구를 아우르는 모든 움직이는 이미지(<code>GIF</code>)는
+            선언형 녹화 스크립트(<code>tapes/*.tape</code>)로 로컬 워크스페이스에서 실제 실행해 자동 생성했습니다. 이미지를 누르면 원본 해상도로 확대됩니다.
           </p>
+        </div>
+        <div class="catalog-controls scenario-controls">
+          <div class="filter-pills" id="scenario-tier-pills" role="group" aria-label="시나리오 계층 필터">
+            <button type="button" class="pill active" data-scenario-tier="all" aria-pressed="true">전체 (<span id="sc-count-all">16</span>)</button>
+            <button type="button" class="pill" data-scenario-tier="self+oss" aria-pressed="false">자체 + 외부 고정 (<span id="sc-count-self-oss">-</span>)</button>
+            <button type="button" class="pill" data-scenario-tier="self+builtin" aria-pressed="false">자체 + 운영체제 기본 (<span id="sc-count-self-builtin">-</span>)</button>
+            <button type="button" class="pill" data-scenario-tier="self+oss+builtin" aria-pressed="false">자체 + 외부 + 운영체제 (<span id="sc-count-self-oss-builtin">-</span>)</button>
+            <button type="button" class="pill" data-scenario-tier="oss+builtin" aria-pressed="false">외부 + 운영체제 (<span id="sc-count-oss-builtin">-</span>)</button>
+          </div>
+          <span id="scenario-match-status" class="table-footnote" aria-live="polite"></span>
         </div>
         <div id="scenario-grid" class="scenario-grid"></div>
       </div>

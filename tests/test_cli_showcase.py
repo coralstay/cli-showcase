@@ -142,7 +142,7 @@ class TestCliShowcaseContracts(unittest.TestCase):
             self.assertIn(marker, html_text)
         self.assertIn('<script src="data.js" defer></script>', html_text)
         dataset = json.loads((REPO_ROOT / "docs" / "data.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(dataset["scenarios"]), 6)
+        self.assertEqual(len(dataset["scenarios"]), 16)
         self.assertGreaterEqual(len(dataset["pipe_matrix"]), 4)
 
     def test_009_closed_pipe_exits_141_without_stderr_traceback(self) -> None:

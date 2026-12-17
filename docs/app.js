@@ -3,6 +3,7 @@
 (function () {
   const state = {
     dataset: null,
+    activeScenarioTier: "all",
     activeKind: "all",
     query: "",
     dpPaths: [],
@@ -257,11 +258,21 @@
 
   function renderScenarios(scenarios) {
     const grid = document.getElementById("scenario-grid");
+    const statusNode = document.getElementById("scenario-match-status");
     if (!grid) {
       return;
     }
+    const filtered = (scenarios || []).filter(function (scenario) {
+      if (state.activeScenarioTier === "all") {
+        return true;
+      }
+      return scenario.tier_combo === state.activeScenarioTier;
+    });
+    if (statusNode) {
+      statusNode.textContent = "표시 중: " + filtered.length + " / 전체 " + (scenarios || []).length + "종";
+    }
     clearChildren(grid);
-    scenarios.forEach(function (scenario) {
+    filtered.forEach(function (scenario) {
       const card = el("article", "scenario-card");
       const top = el("div", "scenario-top");
       const meta = el("div", "scenario-meta");
@@ -269,6 +280,9 @@
       meta.appendChild(el("span", "scenario-badge", "SCENARIO " + orderText));
 
       const chips = el("div", "chip-row");
+      if (scenario.tier_combo) {
+        chips.appendChild(el("span", "chip chip-pass", scenario.tier_combo));
+      }
       (scenario.tools || []).forEach(function (toolName) {
         chips.appendChild(el("span", "chip", toolName));
       });
@@ -298,7 +312,7 @@
       }
 
       const details = el("details", "sample-details");
-      details.appendChild(el("summary", "", "실측 표준 출력 (JSON) 및 녹화 소스 보기"));
+      details.appendChild(el("summary", "", "실측 표준 출력 (JSON / 텍스트) 및 녹화 소스 보기"));
       const sampleText = scenario.sample_output || "(실측 출력 없음)";
       details.appendChild(el("pre", "", sampleText));
       details.appendChild(el("p", "table-footnote", "녹화 스크립트: " + scenario.tape_path));
@@ -652,6 +666,21 @@
       });
     }
 
+    document.querySelectorAll("#scenario-tier-pills .pill").forEach(function (button) {
+      button.addEventListener("click", function () {
+        document.querySelectorAll("#scenario-tier-pills .pill").forEach(function (other) {
+          other.classList.remove("active");
+          other.setAttribute("aria-pressed", "false");
+        });
+        button.classList.add("active");
+        button.setAttribute("aria-pressed", "true");
+        state.activeScenarioTier = button.getAttribute("data-scenario-tier") || "all";
+        if (state.dataset) {
+          renderScenarios(state.dataset.scenarios || []);
+        }
+      });
+    });
+
     document.querySelectorAll("#catalog .pill").forEach(function (button) {
       button.addEventListener("click", function () {
         document.querySelectorAll("#catalog .pill").forEach(function (other) {
@@ -767,6 +796,24 @@
       const target = document.getElementById(pair[0]);
       if (target && pair[1] !== undefined) {
         target.textContent = String(pair[1]);
+      }
+    });
+    const scenarioList = dataset.scenarios || [];
+    const tierCounts = Object.create(null);
+    scenarioList.forEach(function (item) {
+      const key = item.tier_combo || "other";
+      tierCounts[key] = (tierCounts[key] || 0) + 1;
+    });
+    [
+      ["sc-count-all", scenarioList.length],
+      ["sc-count-self-oss", tierCounts["self+oss"] || 0],
+      ["sc-count-self-builtin", tierCounts["self+builtin"] || 0],
+      ["sc-count-self-oss-builtin", tierCounts["self+oss+builtin"] || 0],
+      ["sc-count-oss-builtin", tierCounts["oss+builtin"] || 0],
+    ].forEach(function (pair) {
+      const node = document.getElementById(pair[0]);
+      if (node) {
+        node.textContent = String(pair[1]);
       }
     });
     const auditSummary = document.getElementById("kpi-audit-summary");

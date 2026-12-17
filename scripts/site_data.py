@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import Any
 
 from pipe_dp import build_semantic_dag_vertices, compute_exact_pipeline_summary
+from scenarios import SCENARIO_DEFINITIONS
 
 SCHEMA_VERSION = 1
 MAX_GIF_BYTES = 4 * 1024 * 1024
@@ -50,81 +51,6 @@ _REQUIRED_CSP_DIRECTIVES: dict[str, tuple[str, ...]] = {
     "form-action": ("'none'",),
 }
 _FORBIDDEN_CSP_TOKENS: tuple[str, ...] = ("'unsafe-inline'", "'unsafe-eval'", "http:", "https:", "*")
-
-SCENARIO_DEFINITIONS: tuple[dict[str, Any], ...] = (
-    {
-        "id": "01-catalog-audit",
-        "order": 1,
-        "title": "단일 정본 도구 자가 탐색 및 9대 계약 블랙박스 샘플 감사",
-        "ai_capability": "인공지능 에이전트가 기억에 의존하지 않고 사용 가능한 도구를 조회한 뒤, 상위 5종 빠른 샘플과 전수 17종(--catalog) 153건 계약을 블랙박스로 자동 검증합니다.",
-        "command": "cli-catalog list --kind self --json | jq -r '.items[:5][].cmd' | cli-audit --from-stdin --jobs 4 --help-contract --broken-pipe --strict --json | jq '{tool, verdict, summary}'",
-        "full_audit_command": "cli-audit --catalog --help-contract --broken-pipe --strict --json | jq '{tool, verdict, summary}'",
-        "tools": ["cli-catalog", "jq", "cli-audit"],
-        "pipe_types": ["tool-list", "audit-report"],
-        "gif_path": "assets/gifs/01-catalog-audit.gif",
-        "tape_path": "tapes/01-catalog-audit.tape",
-    },
-    {
-        "id": "02-work-order-plan",
-        "order": 2,
-        "title": "백로그 의존 그래프 위상 정렬 → 에이전트 실행 계획 자동 조립",
-        "ai_capability": "열린 태스크의 선행 의존 관계를 위상 정렬한 뒤, 표준 파이프로 Java 25 오케스트레이터에 넘겨 병렬·순차 실행 계획을 즉시 산출합니다.",
-        "command": "work-order --dry-run --json coralstay-software-factory/components/claude-code-agile-hooks | agent-orchestrator plan --from-stdin --json | jq '{tool, command, verdict, summary, items: .items[:4]}'",
-        "full_audit_command": "work-order --dry-run --json coralstay-software-factory/components/claude-code-agile-hooks | agent-orchestrator plan --from-stdin --json",
-        "tools": ["work-order", "agent-orchestrator", "jq"],
-        "pipe_types": ["task-list", "status-report"],
-        "gif_path": "assets/gifs/02-work-order-plan.gif",
-        "tape_path": "tapes/02-work-order-plan.tape",
-    },
-    {
-        "id": "03-header-req-lint",
-        "order": 3,
-        "title": "소스 헤더 상태 스트리밍 → 요구사항 명세 및 추적성 린트",
-        "ai_capability": "디렉토리 문서 경로를 줄바꿈 구분 JSON으로 스트리밍 방출해 요구사항 린터에 주입하고, 모호어·규범 동사·양방향 추적성 누락을 0건으로 고정합니다.",
-        "command": "source-header status --format ndjson cli-showcase/specs/SRS.md | req-lint check --from-stdin --strict --json | jq '{tool, command, verdict, total: .summary.total_requirements, errors: .summary.errors, warnings: .summary.warnings}'",
-        "full_audit_command": "req-lint check cli-showcase/specs/SRS.md --require-trace cli-showcase/specs/RTM.md --strict --json",
-        "tools": ["source-header", "req-lint", "jq"],
-        "pipe_types": ["path-list", "audit-report"],
-        "gif_path": "assets/gifs/03-header-req-lint.gif",
-        "tape_path": "tapes/03-header-req-lint.tape",
-    },
-    {
-        "id": "04-standards-lint",
-        "order": 4,
-        "title": "공학 표준 문서 탐색 → 머리말 파일 수 집계 및 4절 규격 검증",
-        "ai_capability": "PMBOK 8판·SWEBOK V4·ISO 29119·OWASP ASVS 기준 문서 8종을 줄바꿈 구분 JSON으로 흘려보내 파일 건수·상태를 집계하고 엄격 4절 머리말 린트를 통과시킵니다.",
-        "command": "eng-standards list --format ndjson | source-header status --from-stdin --json | jq '{tool, command, verdict, files_checked: .summary.total, sample: [.items[:3][] | {path, status}]}'",
-        "full_audit_command": "eng-standards list --format ndjson | source-header lint --from-stdin --strict --json | jq '{tool, command, verdict, summary}'",
-        "tools": ["eng-standards", "source-header", "jq"],
-        "pipe_types": ["path-list", "audit-report"],
-        "gif_path": "assets/gifs/04-standards-lint.gif",
-        "tape_path": "tapes/04-standards-lint.tape",
-    },
-    {
-        "id": "05-ops-rca-upkeep",
-        "order": 5,
-        "title": "근본 원인 분석 기록 검색 및 운영 런북·규칙 동기화 점검",
-        "ai_capability": "과거 장애 재현 기록을 줄바꿈 구분 JSON으로 검색하고, 워크스페이스 운영 런북·규칙 동기화·민감 디렉토리 격리 여부를 1초 안에 점검합니다.",
-        "command": "troubleshooting search 'short read' --format ndjson | jq '{tool, id, title, match_count, sample_line}'",
-        "full_audit_command": "upkeep status --json | jq '{tool, command, verdict, summary}'",
-        "tools": ["troubleshooting", "upkeep", "jq"],
-        "pipe_types": ["path-list", "status-report"],
-        "gif_path": "assets/gifs/05-ops-rca-upkeep.gif",
-        "tape_path": "tapes/05-ops-rca-upkeep.tape",
-    },
-    {
-        "id": "06-checkpoint-kray",
-        "order": 6,
-        "title": "세션 체크포인트 조회 및 eBPF 22종 프로토콜 프레임 검사",
-        "ai_capability": "다중 저장소 작업 재개 상태(체크포인트)를 표준 JSON으로 집계하고, 커널-와이어 계층 22종 프로토콜 분석기를 조회해 장애 분석을 준비합니다.",
-        "command": "krayctl proto list --json | jq '{tool, command, verdict, total: .summary.total, sample: [.items[:4][] | {id, name, osi}]}'",
-        "full_audit_command": "ck ls --json | jq '{tool, command, verdict, summary}'",
-        "tools": ["ck", "krayctl", "jq"],
-        "pipe_types": ["path-list", "status-report"],
-        "gif_path": "assets/gifs/06-checkpoint-kray.gif",
-        "tape_path": "tapes/06-checkpoint-kray.tape",
-    },
-)
 
 
 class _StaticSecurityHtmlParser(HTMLParser):

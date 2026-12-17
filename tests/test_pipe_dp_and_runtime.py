@@ -110,8 +110,8 @@ class TestPipeDynamicProgrammingAndRuntime(unittest.TestCase):
     """Cover TEST-002, TEST-011, and TEST-012 mapped in specs/RTM.md."""
 
     def test_002_python_stdlib_only_zero_third_party_imports(self) -> None:
-        local_modules = {"site_data", "build_site", "pipe_dp"}
-        for script_path in (SCRIPTS_DIR / "site_data.py", SCRIPTS_DIR / "build_site.py", SCRIPTS_DIR / "pipe_dp.py"):
+        local_modules = {"site_data", "build_site", "pipe_dp", "scenarios"}
+        for script_path in (SCRIPTS_DIR / "site_data.py", SCRIPTS_DIR / "build_site.py", SCRIPTS_DIR / "pipe_dp.py", SCRIPTS_DIR / "scenarios.py"):
             imports = _collect_top_level_imports(script_path)
             unexpected = {name for name in imports if not _is_stdlib_or_local_module(name, local_modules)}
             self.assertEqual(unexpected, set(), f"Unexpected non-stdlib imports in {script_path.name}: {unexpected}")
@@ -133,6 +133,9 @@ class TestPipeDynamicProgrammingAndRuntime(unittest.TestCase):
         self.assertEqual(summary["light_by_mask"], _count_tiers(enumerated, heavy_filter=False))
         self.assertEqual(summary["heavy_by_mask"], _count_tiers(enumerated, heavy_filter=True))
         self.assertEqual(summary["by_mask"]["self"], len(summary["self_only_paths"]))
+        covered_in_scenarios = {tool for item in site_data.SCENARIO_DEFINITIONS for tool in item["tools"]}
+        self_commands = {entry["cmd"] for entry in catalog["commands"]}
+        self.assertEqual(self_commands - covered_in_scenarios, set())
         _assert_no_type_smuggling_in_pipelines(self, enumerated)
 
     def test_012_javascript_runtime_parity_and_live_zero_cache_pipes(self) -> None:
