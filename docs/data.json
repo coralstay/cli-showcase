@@ -2,22 +2,22 @@
   "schema_version": 1,
   "catalog_version": "1.1.0",
   "counts": {
-    "self": 17,
+    "self": 18,
     "oss": 39,
     "builtin": 20,
-    "total": 76,
-    "scenarios": 16,
+    "total": 77,
+    "scenarios": 17,
     "audit_rules": 9,
-    "audit_checks_total": 153,
-    "dp_total": 1565,
-    "dp_light": 1166,
+    "audit_checks_total": 162,
+    "dp_total": 1581,
+    "dp_light": 1182,
     "dp_heavy": 399,
-    "dp_self_anchored": 1163,
-    "dp_self_light": 935,
+    "dp_self_anchored": 1179,
+    "dp_self_light": 951,
     "dp_self_heavy": 228,
-    "dp_modeled_commands": 55,
+    "dp_modeled_commands": 56,
     "dp_unmodeled_commands": 21,
-    "dp_wire_types": 35
+    "dp_wire_types": 36
   },
   "scenarios": [
     {
@@ -166,7 +166,7 @@
       ],
       "gif_path": "assets/gifs/07-toolchain-matrix-catalog.gif",
       "tape_path": "tapes/07-toolchain-matrix-catalog.tape",
-      "sample_output": "{\n  \"tool\": \"cli-catalog\",\n  \"command\": \"show\",\n  \"verdict\": \"PASS\",\n  \"count\": 56,\n  \"sample\": [\n    {\n      \"cmd\": \"actionlint\",\n      \"kind\": \"oss\",\n      \"domain\": \"ci\"\n    },\n    {\n      \"cmd\": \"agent-orchestrator\",\n      \"kind\": \"self\",\n      \"domain\": \"factory\"\n    },\n    {\n      \"cmd\": \"agile-hooks-install\",\n      \"kind\": \"self\",\n      \"domain\": \"factory\"\n    },\n    {\n      \"cmd\": \"asdf\",\n      \"kind\": \"oss\",\n      \"domain\": \"toolchain\"\n    }\n  ]\n}"
+      "sample_output": "{\n  \"tool\": \"cli-catalog\",\n  \"command\": \"show\",\n  \"verdict\": \"PASS\",\n  \"count\": 57,\n  \"sample\": [\n    {\n      \"cmd\": \"actionlint\",\n      \"kind\": \"oss\",\n      \"domain\": \"ci\"\n    },\n    {\n      \"cmd\": \"agent-orchestrator\",\n      \"kind\": \"self\",\n      \"domain\": \"factory\"\n    },\n    {\n      \"cmd\": \"agile-hooks-install\",\n      \"kind\": \"self\",\n      \"domain\": \"factory\"\n    },\n    {\n      \"cmd\": \"asdf\",\n      \"kind\": \"oss\",\n      \"domain\": \"toolchain\"\n    }\n  ]\n}"
     },
     {
       "id": "08-diagram-dryrun-build",
@@ -374,37 +374,58 @@
       ],
       "gif_path": "assets/gifs/16-domain-freq-bat-view.gif",
       "tape_path": "tapes/16-domain-freq-bat-view.tape",
-      "sample_output": "   5 lint\n   5 iac\n   5 governance\n   5 factory\n   4 testing\n   4 shell\n   4 security\n   3 toolchain"
+      "sample_output": "   6 governance\n   5 lint\n   5 iac\n   5 factory\n   4 testing\n   4 shell\n   4 security\n   3 toolchain"
+    },
+    {
+      "id": "17-turn-matrix-rubric",
+      "order": 17,
+      "tier_combo": "self+oss",
+      "title": "매 턴 명령어 실행 스냅샷(NDJSON) 캡처 → 실험 2 루브릭 자동 채점 파이프",
+      "ai_capability": "에이전트가 한 턴에 실행한 파이프라인을 단일 정본 카탈로그 기준으로 분류·SHA-256 봉인 스냅샷(NDJSON)으로 기록하고, 즉시 실험 2 루브릭(카탈로그 준수율·파이프 합성 효율)을 엄격 채점합니다.",
+      "command": "cli-matrix capture --record-cmd \"cli-catalog list --kind self --json | cli-audit --from-stdin --strict --json | jq '.summary'\" --experiment EXP-2 --arm cli-only --task TASK-01 --format ndjson | cli-matrix rubric --from-stdin --strict --json | jq '{tool, verdict, summary, axis2: .items[1], axis5: .items[4]}'",
+      "tools": [
+        "cli-matrix",
+        "cli-catalog",
+        "cli-audit",
+        "jq"
+      ],
+      "pipe_types": [
+        "turn-snapshot",
+        "audit-report"
+      ],
+      "gif_path": "assets/gifs/17-turn-matrix-rubric.gif",
+      "tape_path": "tapes/17-turn-matrix-rubric.tape",
+      "sample_output": "{\n  \"tool\": \"cli-matrix\",\n  \"verdict\": \"PASS\",\n  \"summary\": {\n    \"experiment_id\": \"EXP-2\",\n    \"arm\": \"cli-only\",\n    \"task_id\": \"TASK-01\",\n    \"agent\": \"unknown\",\n    \"turns_total\": 1,\n    \"turns_with_commands\": 1,\n    \"total_calls\": 1,\n    \"total_stages\": 3,\n    \"tier_counts\": {\n      \"self\": 2,\n      \"oss\": 1,\n      \"builtin\": 0,\n      \"unregistered\": 0\n    }\n  },\n  \"axis2\": {\n    \"axis\": \"axis_2_catalog_adherence\",\n    \"score\": 3,\n    \"max_score\": 3,\n    \"status\": \"automated\",\n    \"catalog_adherence_ratio\": 1.0,\n    \"unregistered_stages\": 0,\n    \"top_unregistered\": {}\n  },\n  \"axis5\": {\n    \"axis\": \"axis_5_efficiency\",\n    \"score\": 3,\n    \"max_score\": 3,\n    \"status\": \"automated\",\n    \"piped_ratio\": 1.0,\n    \"failure_ratio\": 0.0,\n    \"failed_calls\": 0\n  }\n}"
     }
   ],
   "dp": {
-    "vertex_count": 93,
-    "edge_count": 516,
-    "modeled_command_count": 55,
+    "vertex_count": 96,
+    "edge_count": 535,
+    "modeled_command_count": 56,
     "unmodeled_command_count": 21,
-    "wire_type_count": 35,
-    "dp_state_count": 490,
-    "repeated_cmd_bit_width": 7,
-    "total_all": 1565,
-    "total_light": 1166,
+    "wire_type_count": 36,
+    "dp_state_count": 507,
+    "repeated_cmd_bit_width": 8,
+    "total_all": 1581,
+    "total_light": 1182,
     "total_heavy": 399,
-    "total_self_anchored": 1163,
-    "total_self_anchored_light": 935,
+    "total_self_anchored": 1179,
+    "total_self_anchored_light": 951,
     "total_self_anchored_heavy": 228,
     "by_mask": {
       "self": 14,
-      "self+oss": 260,
-      "self+builtin": 336,
-      "self+oss+builtin": 553,
+      "self+oss": 261,
+      "self+builtin": 349,
+      "self+oss+builtin": 555,
       "oss": 67,
       "builtin": 127,
       "oss+builtin": 208
     },
     "light_by_mask": {
       "self": 14,
-      "self+oss": 184,
-      "self+builtin": 309,
-      "self+oss+builtin": 428,
+      "self+oss": 185,
+      "self+builtin": 322,
+      "self+oss+builtin": 430,
       "oss": 6,
       "builtin": 127,
       "oss+builtin": 98
@@ -421,8 +442,8 @@
     "by_length_and_mask": {
       "2": {
         "self": 14,
-        "self+oss": 99,
-        "self+builtin": 112,
+        "self+oss": 100,
+        "self+builtin": 118,
         "self+oss+builtin": 0,
         "oss": 43,
         "builtin": 52,
@@ -431,8 +452,8 @@
       "3": {
         "self": 0,
         "self+oss": 118,
-        "self+builtin": 167,
-        "self+oss+builtin": 216,
+        "self+builtin": 174,
+        "self+oss+builtin": 218,
         "oss": 24,
         "builtin": 75,
         "oss+builtin": 149
@@ -456,7 +477,7 @@
           "cli-audit"
         ],
         "pipeline": "cli-catalog list --kind self --format ndjson | cli-audit --from-stdin --jobs 4 --timeout 15 --help-contract --broken-pipe --strict --json",
-        "description": "자체 제작 도구 카탈로그 줄바꿈 구분 JSON 스트리밍 -> 자체 17종 CLI-01~CLI-09 병렬 블랙박스 계약 감사"
+        "description": "자체 제작 도구 카탈로그 줄바꿈 구분 JSON 스트리밍 -> 자체 18종 CLI-01~CLI-09 병렬 블랙박스 계약 감사"
       },
       {
         "length": 2,
@@ -466,7 +487,7 @@
           "cli-audit"
         ],
         "pipeline": "cli-catalog list --kind self --json | cli-audit --from-stdin --jobs 4 --timeout 15 --help-contract --broken-pipe --strict --json",
-        "description": "자체 제작 도구 카탈로그 JSON 조회 -> 자체 17종 CLI-01~CLI-09 병렬 블랙박스 계약 감사"
+        "description": "자체 제작 도구 카탈로그 JSON 조회 -> 자체 18종 CLI-01~CLI-09 병렬 블랙박스 계약 감사"
       },
       {
         "length": 2,
@@ -790,6 +811,22 @@
           "weight_category": "light",
           "snippet": "cli-catalog list --kind self --format ndjson",
           "role_ko": "자체 제작 도구 카탈로그 줄바꿈 구분 JSON 스트리밍",
+          "preserves_type": false
+        },
+        {
+          "id": "s0:cli-matrix-capture",
+          "cmd": "cli-matrix",
+          "kind": "self",
+          "stage": 0,
+          "in_types": [],
+          "out_types": [
+            "turn-snapshot:ndjson",
+            "ae01-record:ndjson"
+          ],
+          "heavy": false,
+          "weight_category": "light",
+          "snippet": "cli-matrix capture --record-cmd 'cli-catalog list --kind self --json | jq .' --format ndjson",
+          "role_ko": "매 턴 명령어 실행 스냅샷 NDJSON 캡처",
           "preserves_type": false
         },
         {
@@ -1770,6 +1807,7 @@
             "srs-path:ndjson",
             "header-path:ndjson",
             "dia-path:ndjson",
+            "turn-snapshot:ndjson",
             "ae01-record:ndjson",
             "oss-stream:ndjson"
           ],
@@ -1786,6 +1824,7 @@
             "srs-path:ndjson",
             "header-path:ndjson",
             "dia-path:ndjson",
+            "turn-snapshot:ndjson",
             "ae01-record:ndjson",
             "oss-stream:ndjson"
           ],
@@ -1911,6 +1950,7 @@
             "srs-path:ndjson",
             "header-path:ndjson",
             "dia-path:ndjson",
+            "turn-snapshot:ndjson",
             "ae01-record:ndjson",
             "oss-stream:ndjson"
           ],
@@ -1928,6 +1968,7 @@
             "srs-path:ndjson",
             "header-path:ndjson",
             "dia-path:ndjson",
+            "turn-snapshot:ndjson",
             "ae01-record:ndjson",
             "oss-stream:ndjson"
           ],
@@ -1971,7 +2012,41 @@
           "heavy": false,
           "weight_category": "light",
           "snippet": "cli-audit --from-stdin --jobs 4 --timeout 15 --help-contract --broken-pipe --strict --json",
-          "role_ko": "자체 17종 CLI-01~CLI-09 병렬 블랙박스 계약 감사",
+          "role_ko": "자체 18종 CLI-01~CLI-09 병렬 블랙박스 계약 감사",
+          "preserves_type": false
+        },
+        {
+          "id": "s2:cli-matrix-report",
+          "cmd": "cli-matrix",
+          "kind": "self",
+          "stage": 2,
+          "in_types": [
+            "turn-snapshot:ndjson"
+          ],
+          "out_types": [
+            "ae01-envelope:json"
+          ],
+          "heavy": false,
+          "weight_category": "light",
+          "snippet": "cli-matrix report --from-stdin --json",
+          "role_ko": "매 턴 스냅샷에서 Turn x Tool 실행 매트릭스 집계",
+          "preserves_type": false
+        },
+        {
+          "id": "s2:cli-matrix-rubric",
+          "cmd": "cli-matrix",
+          "kind": "self",
+          "stage": 2,
+          "in_types": [
+            "turn-snapshot:ndjson"
+          ],
+          "out_types": [
+            "ae01-envelope:json"
+          ],
+          "heavy": false,
+          "weight_category": "light",
+          "snippet": "cli-matrix rubric --from-stdin --strict --json",
+          "role_ko": "매 턴 스냅샷 기반 실험 1·2 루브릭 자동 채점",
           "preserves_type": false
         },
         {
@@ -2356,6 +2431,7 @@
             "srs-path:ndjson",
             "header-path:ndjson",
             "dia-path:ndjson",
+            "turn-snapshot:ndjson",
             "ae01-record:ndjson",
             "oss-stream:ndjson",
             "generic-doc:yaml",
@@ -2397,6 +2473,7 @@
             "srs-path:ndjson",
             "header-path:ndjson",
             "dia-path:ndjson",
+            "turn-snapshot:ndjson",
             "ae01-record:ndjson",
             "oss-stream:ndjson",
             "generic-doc:yaml",
@@ -2438,6 +2515,7 @@
             "srs-path:ndjson",
             "header-path:ndjson",
             "dia-path:ndjson",
+            "turn-snapshot:ndjson",
             "ae01-record:ndjson",
             "oss-stream:ndjson",
             "generic-doc:yaml"
@@ -2612,6 +2690,55 @@
             "types": [
               "ae01-record:ndjson",
               "self-tool-list:ndjson"
+            ]
+          },
+          {
+            "to": "s3:python3-ndjson-count",
+            "types": [
+              "ae01-record:ndjson"
+            ]
+          }
+        ],
+        "s0:cli-matrix-capture": [
+          {
+            "to": "s1:grep-lines",
+            "types": [
+              "ae01-record:ndjson",
+              "turn-snapshot:ndjson"
+            ]
+          },
+          {
+            "to": "s1:head-slice",
+            "types": [
+              "ae01-record:ndjson",
+              "turn-snapshot:ndjson"
+            ]
+          },
+          {
+            "to": "s3:jq-ndjson-brief",
+            "types": [
+              "ae01-record:ndjson"
+            ]
+          },
+          {
+            "to": "s3:wc-count",
+            "types": [
+              "ae01-record:ndjson",
+              "turn-snapshot:ndjson"
+            ]
+          },
+          {
+            "to": "s3:head-preview",
+            "types": [
+              "ae01-record:ndjson",
+              "turn-snapshot:ndjson"
+            ]
+          },
+          {
+            "to": "s3:tail-latest",
+            "types": [
+              "ae01-record:ndjson",
+              "turn-snapshot:ndjson"
             ]
           },
           {
@@ -5196,6 +5323,18 @@
             ]
           },
           {
+            "to": "s2:cli-matrix-report",
+            "types": [
+              "turn-snapshot:ndjson"
+            ]
+          },
+          {
+            "to": "s2:cli-matrix-rubric",
+            "types": [
+              "turn-snapshot:ndjson"
+            ]
+          },
+          {
             "to": "s2:agent-orchestrator-plan",
             "types": [
               "task-list:lines",
@@ -5271,7 +5410,8 @@
               "srs-path:ndjson",
               "task-list:lines",
               "task-list:ndjson",
-              "text-report:lines"
+              "text-report:lines",
+              "turn-snapshot:ndjson"
             ]
           },
           {
@@ -5290,7 +5430,8 @@
               "srs-path:ndjson",
               "task-list:lines",
               "task-list:ndjson",
-              "text-report:lines"
+              "text-report:lines",
+              "turn-snapshot:ndjson"
             ]
           },
           {
@@ -5309,7 +5450,8 @@
               "srs-path:ndjson",
               "task-list:lines",
               "task-list:ndjson",
-              "text-report:lines"
+              "text-report:lines",
+              "turn-snapshot:ndjson"
             ]
           },
           {
@@ -5515,6 +5657,18 @@
             ]
           },
           {
+            "to": "s2:cli-matrix-report",
+            "types": [
+              "turn-snapshot:ndjson"
+            ]
+          },
+          {
+            "to": "s2:cli-matrix-rubric",
+            "types": [
+              "turn-snapshot:ndjson"
+            ]
+          },
+          {
             "to": "s2:agent-orchestrator-plan",
             "types": [
               "task-list:lines",
@@ -5592,7 +5746,8 @@
               "task-list:lines",
               "task-list:ndjson",
               "text-findings:lines",
-              "text-report:lines"
+              "text-report:lines",
+              "turn-snapshot:ndjson"
             ]
           },
           {
@@ -5612,7 +5767,8 @@
               "task-list:lines",
               "task-list:ndjson",
               "text-findings:lines",
-              "text-report:lines"
+              "text-report:lines",
+              "turn-snapshot:ndjson"
             ]
           },
           {
@@ -5644,6 +5800,58 @@
           }
         ],
         "s2:cli-audit": [
+          {
+            "to": "s3:jq-ae01-summary",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:yq-ae01-summary",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:bat-view",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:python3-verdict-gate",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          }
+        ],
+        "s2:cli-matrix-report": [
+          {
+            "to": "s3:jq-ae01-summary",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:yq-ae01-summary",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:bat-view",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:python3-verdict-gate",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          }
+        ],
+        "s2:cli-matrix-rubric": [
           {
             "to": "s3:jq-ae01-summary",
             "types": [
@@ -5988,13 +6196,22 @@
     },
     {
       "id": "catalog-to-audit",
-      "title": "자체 제작 명령줄 도구 17종 전수 블랙박스 계약 감사",
+      "title": "자체 제작 명령줄 도구 전수 블랙박스 계약 감사",
       "pipeline": "cli-catalog list --kind self --json | cli-audit --from-stdin --strict --json",
       "commands": [
         "cli-catalog",
         "cli-audit"
       ],
       "data_type": "tool-list"
+    },
+    {
+      "id": "matrix-capture-to-rubric",
+      "title": "매 턴 명령어 스냅샷 캡처 결과를 루브릭 자동 채점기로 파이프 전달",
+      "pipeline": "cli-matrix capture --record-cmd \"cli-catalog list --kind self --json | jq .\" --format ndjson | cli-matrix rubric --from-stdin --strict --json",
+      "commands": [
+        "cli-matrix"
+      ],
+      "data_type": "turn-snapshot"
     },
     {
       "id": "source-header-to-req-lint",
@@ -6054,6 +6271,7 @@
       "producers": [
         "cli-audit",
         "cli-catalog",
+        "cli-matrix",
         "eng-standards",
         "req-lint",
         "source-header",
@@ -6121,6 +6339,15 @@
       "consumers": [
         "cli-audit",
         "cli-catalog"
+      ]
+    },
+    {
+      "pipe_type": "turn-snapshot",
+      "producers": [
+        "cli-matrix"
+      ],
+      "consumers": [
+        "cli-matrix"
       ]
     }
   ],
@@ -7151,6 +7378,32 @@
         "cli-catalog list --kind self",
         "cli-catalog list --kind builtin",
         "cli-catalog list --kind self --json | cli-audit --from-stdin --strict"
+      ]
+    },
+    {
+      "cmd": "cli-matrix",
+      "kind": "self",
+      "origin": "github-repo",
+      "domain": "governance",
+      "language": "python",
+      "repo": "dev-tools/engineering-baselines",
+      "summary": "에이전트 매 턴 명령어 실행 매트릭스·스냅샷(NDJSON) 기록·실험 루브릭 자동 채점기",
+      "formats": [
+        "text",
+        "json",
+        "ndjson"
+      ],
+      "stdin_flag": "--from-stdin",
+      "stdin_types": [
+        "turn-snapshot"
+      ],
+      "stdout_types": [
+        "turn-snapshot",
+        "audit-report"
+      ],
+      "examples": [
+        "cli-matrix capture --source transcript.jsonl --experiment EXP-2 --arm cli-only --out run.ndjson --json",
+        "cli-matrix capture --record-cmd \"cli-catalog list --kind self --json | jq .\" --format ndjson | cli-matrix rubric --from-stdin --strict --json"
       ]
     },
     {

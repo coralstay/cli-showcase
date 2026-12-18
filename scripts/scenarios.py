@@ -231,4 +231,16 @@ SCENARIO_DEFINITIONS: tuple[dict[str, Any], ...] = (
         "gif_path": "assets/gifs/16-domain-freq-bat-view.gif",
         "tape_path": "tapes/16-domain-freq-bat-view.tape",
     },
+    {
+        "id": "17-turn-matrix-rubric",
+        "order": 17,
+        "tier_combo": "self+oss",
+        "title": "매 턴 명령어 실행 스냅샷(NDJSON) 캡처 → 실험 2 루브릭 자동 채점 파이프",
+        "ai_capability": "에이전트가 한 턴에 실행한 파이프라인을 단일 정본 카탈로그 기준으로 분류·SHA-256 봉인 스냅샷(NDJSON)으로 기록하고, 즉시 실험 2 루브릭(카탈로그 준수율·파이프 합성 효율)을 엄격 채점합니다.",
+        "command": "cli-matrix capture --record-cmd \"cli-catalog list --kind self --json | cli-audit --from-stdin --strict --json | jq '.summary'\" --experiment EXP-2 --arm cli-only --task TASK-01 --format ndjson | cli-matrix rubric --from-stdin --strict --json | jq '{tool, verdict, summary, axis2: .items[1], axis5: .items[4]}'",
+        "tools": ["cli-matrix", "cli-catalog", "cli-audit", "jq"],
+        "pipe_types": ["turn-snapshot", "audit-report"],
+        "gif_path": "assets/gifs/17-turn-matrix-rubric.gif",
+        "tape_path": "tapes/17-turn-matrix-rubric.tape",
+    },
 )

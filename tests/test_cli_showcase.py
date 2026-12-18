@@ -143,7 +143,7 @@ class TestCliShowcaseContracts(unittest.TestCase):
             payload = json.loads(buffer.getvalue())
             self.assertEqual((payload["schema_version"], payload["tool"], payload["verdict"]), (1, "build-site", "PASS"))
             self.assertTrue(payload["summary"]["dry_run"])
-            self.assertEqual(len(payload["items"]), 16)
+            self.assertEqual(len(payload["items"]), len(site_data.SCENARIO_DEFINITIONS))
             self.assertEqual(build_site.main(["--docs-dir", str(docs_dir), "--dry-run", "--json", "--format", "ndjson"]), 2)
             file_blocker = Path(temp_dir) / "not_a_dir"
             file_blocker.write_text("x", encoding="utf-8")

@@ -96,6 +96,7 @@ _NDJSON_PASSTHROUGH_TYPES: tuple[str, ...] = (
     "srs-path:ndjson",
     "header-path:ndjson",
     "dia-path:ndjson",
+    "turn-snapshot:ndjson",
     "ae01-record:ndjson",
     "oss-stream:ndjson",
 )
@@ -163,6 +164,7 @@ def _stage0_self_vertices() -> list[PipeVertex]:
     return [
         PipeVertex("s0:cli-catalog-json", "cli-catalog", "self", 0, (), ("self-tool-list:ae01-json", "ae01-envelope:json"), False, "light", "cli-catalog list --kind self --json", "자체 제작 도구 카탈로그 JSON 조회"),
         PipeVertex("s0:cli-catalog-ndjson", "cli-catalog", "self", 0, (), ("self-tool-list:ndjson", "ae01-record:ndjson"), False, "light", "cli-catalog list --kind self --format ndjson", "자체 제작 도구 카탈로그 줄바꿈 구분 JSON 스트리밍"),
+        PipeVertex("s0:cli-matrix-capture", "cli-matrix", "self", 0, (), ("turn-snapshot:ndjson", "ae01-record:ndjson"), False, "light", "cli-matrix capture --record-cmd 'cli-catalog list --kind self --json | jq .' --format ndjson", "매 턴 명령어 실행 스냅샷 NDJSON 캡처"),
         PipeVertex("s0:dev-toolchain-tools", "dev-toolchain", "self", 0, (), ("all-tool-list:ae01-json", "ae01-envelope:json"), False, "light", "dev-toolchain workspace tools status --json", "bin 심볼릭 링크 도구 상태 조회"),
         PipeVertex("s0:dev-toolchain-ws", "dev-toolchain", "self", 0, (), ("ae01-envelope:json",), False, "light", "dev-toolchain workspace status --json", "워크스페이스 저장소 배치·담당 상태 점검"),
         PipeVertex("s0:work-order-json", "work-order", "self", 0, (), ("task-list:ae01-json", "ae01-envelope:json"), False, "light", "work-order --dry-run --json coralstay-software-factory/components/claude-code-agile-hooks", "백로그 의존 그래프 위상 정렬 JSON 산출"),
@@ -265,7 +267,9 @@ def _stage1_builtin_vertices() -> list[PipeVertex]:
 def _stage2_self_vertices() -> list[PipeVertex]:
     header_inputs = ("header-path:ndjson", "header-path:lines", "header-path:lines-sorted", "srs-path:lines", "srs-path:lines-sorted")
     return [
-        PipeVertex("s2:cli-audit", "cli-audit", "self", 2, ("self-tool-list:ae01-json", "self-tool-list:ndjson", "self-tool-list:lines", "self-tool-list:lines-sorted"), ("ae01-envelope:json",), False, "light", "cli-audit --from-stdin --jobs 4 --timeout 15 --help-contract --broken-pipe --strict --json", "자체 17종 CLI-01~CLI-09 병렬 블랙박스 계약 감사"),
+        PipeVertex("s2:cli-audit", "cli-audit", "self", 2, ("self-tool-list:ae01-json", "self-tool-list:ndjson", "self-tool-list:lines", "self-tool-list:lines-sorted"), ("ae01-envelope:json",), False, "light", "cli-audit --from-stdin --jobs 4 --timeout 15 --help-contract --broken-pipe --strict --json", "자체 18종 CLI-01~CLI-09 병렬 블랙박스 계약 감사"),
+        PipeVertex("s2:cli-matrix-report", "cli-matrix", "self", 2, ("turn-snapshot:ndjson",), ("ae01-envelope:json",), False, "light", "cli-matrix report --from-stdin --json", "매 턴 스냅샷에서 Turn x Tool 실행 매트릭스 집계"),
+        PipeVertex("s2:cli-matrix-rubric", "cli-matrix", "self", 2, ("turn-snapshot:ndjson",), ("ae01-envelope:json",), False, "light", "cli-matrix rubric --from-stdin --strict --json", "매 턴 스냅샷 기반 실험 1·2 루브릭 자동 채점"),
         PipeVertex("s2:agent-orchestrator-plan", "agent-orchestrator", "self", 2, ("task-list:ae01-json", "task-list:ndjson", "task-list:lines", "task-list:lines-sorted"), ("task-list:ae01-json", "ae01-envelope:json"), False, "light", "agent-orchestrator plan --from-stdin --json", "Java 25 오케스트레이터 실행 계획 산출"),
         PipeVertex("s2:req-lint-paths", "req-lint", "self", 2, ("srs-path:ndjson", "srs-path:lines", "srs-path:lines-sorted"), ("ae01-envelope:json",), False, "light", "req-lint check --from-stdin --strict --json", "ISO/IEC/IEEE 29148 EARS 요구사항 경로 일괄 린트"),
         PipeVertex("s2:req-lint-doc", "req-lint", "self", 2, ("srs-doc:md",), ("ae01-envelope:json",), False, "light", "req-lint check - --strict --json", "표준 입력 요구사항 마크다운 원문 직접 린트"),
