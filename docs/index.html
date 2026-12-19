@@ -102,9 +102,10 @@
             <strong>설계 의도 — 비트마스크 동적 계획법과 타입 그래프를 인공지능 에이전트의 ‘제어 평면(Control Plane)’으로 사용</strong>
           </div>
           <p class="intent-lead">
-            이 프로젝트는 단순한 웹 전시가 아니라, 확률적 대형 언어 모델에게 셸 명령어 조립을 맡기지 않고
-            <strong>외부의 결정론적 제어 평면이 합법적인 파이프라인과 안전 게이트 순서를 수학적으로 강제하는 3-평면 아키텍처</strong>를 구현·실증하기 위해 만들었습니다.
-            이 정적 쇼케이스 페이지는 그 제어 평면과 76종 도구가 실제로 동작함을 사람에게 증명하는 스냅샷이며, 내부 탐색 엔진(<code>pipe_dp.py</code>)은 목표 기반 질의형 플래너의 기반입니다.
+            이 프로젝트는 확률적 대형 언어 모델에게 셸 명령어 조립을 맡기지 않고
+            <strong>외부의 결정론적 제어 평면이 합법적인 파이프라인과 안전 게이트 순서를 검증하는 3-평면 목표 아키텍처</strong>의
+            <strong>오프라인 정적 타입 파이프 조합 열거 시제품 및 쇼케이스</strong>입니다.
+            현재 <code>pipe_dp.py</code>는 런타임 LLM 호출 없이 55개 정점 위의 선형 유닉스 파이프 조합을 오프라인 검증·열거하며, 향후 실행형 질의 플래너로 승격하기 위한 사전 단계입니다.
           </p>
           <div class="intent-planes">
             <div class="intent-plane">
@@ -591,29 +592,28 @@
           </article>
         </div>
 
-        <h3 class="sub-heading">학술·산업계 선행 근거 및 동종 접근 (Prior Art &amp; Theoretical Grounding)</h3>
+        <h3 class="sub-heading">학술·산업계 개념적 영감 및 향후 목표 (Conceptual Inspiration &amp; Unimplemented Future Targets)</h3>
         <div class="standards-grid">
           <article class="std-card">
-            <h3>뉴로-심볼릭 제어 평면 및 타입 그래프 탐색</h3>
+            <h3>타입 도구 합성 영감 및 향후 플래너 목표</h3>
             <ul>
-              <li><strong>LLM-Modulo</strong> (Subbarao Kambhampati 외, ASU · ICML 2024, <code>arXiv:2402.01817</code>): 언어 모델은 제안기(System 1)로 두고 외부 기호 검증기·플래너가 계획 타당성을 통제</li>
-              <li><strong>LLM+P</strong> (Bo Liu 외, UT Austin · Sony AI · 2023, <code>arXiv:2304.11477</code>): 자연어 의도 번역과 고전 기호 플래너(PDDL) 기반 최적 계획 탐색 분리</li>
-              <li><strong>ControlLLM</strong> (Zhaoyang Liu 외, Shanghai AI Lab · 2023, <code>arXiv:2310.17796</code>): 도구와 타입 호환 자원 간선(Tool-Resource Edge) 위에서 그래프 탐색(Thoughts-on-Graph)으로 유효 파이프 합성</li>
+              <li><strong>SyPet</strong> (Yu Feng 외 · ACM POPL 2017, <code>DOI:10.1145/3009837.3009851</code>): 입출력 타입 시그니처 기반 조합 탐색(현행 오프라인 <code>pipe_dp.py</code>의 직계 이론 영감)</li>
+              <li><strong>LLM-Modulo</strong> (Subbarao Kambhampati 외 · ICML 2024, <code>arXiv:2402.01817</code>): 향후 실행형 제어 평면에서 언어 모델 제안기와 외부 기호 검증기를 분리하기 위한 목표 참고(미구현)</li>
+              <li><strong>LLM+P</strong> (Bo Liu 외 · 2023, <code>arXiv:2304.11477</code>): 자연어 의도 번역과 기호 플래너 분리 목표 참고(현재 런타임 LLM 호출 없음)</li>
             </ul>
           </article>
           <article class="std-card">
-            <h3>코드 합성 · 컴파일러 DAG · 제어/데이터 흐름 분리</h3>
+            <h3>코드 행동 공간 및 향후 확장 경계</h3>
             <ul>
-              <li><strong>CodeAct</strong> (Xingyao Wang 외, UIUC · Apple · ICML 2024, <code>arXiv:2402.01030</code>): 단발 JSON 호출 대신 실행 가능한 코드·파이프 조합을 단일 행동 공간으로 사용</li>
-              <li><strong>LLMCompiler</strong> (Sehoon Kim 외, UC Berkeley · ICML 2024, <code>arXiv:2312.04511</code>): 컴파일러 원리로 도구 호출을 단방향 비순환 그래프(DAG) 계획·디스패치·병렬 실행으로 분리</li>
-              <li><strong>CaMeL</strong> (Edoardo Debenedetti 외, Google DeepMind · ETH Zurich · 2025, <code>arXiv:2503.18813</code>): 제어 흐름과 데이터 흐름을 구조적으로 분리하고 권한(Capability) 정책 게이트로 비인가 전이 차단</li>
+              <li><strong>CodeAct</strong> (Xingyao Wang 외 · ICML 2024, <code>arXiv:2402.01030</code>): 단발 JSON 호출 대신 조합 가능한 실행 코드·유닉스 파이프를 행동 공간으로 삼는 이론 배경</li>
+              <li><strong>향후 미구현 확장 영역</strong>: 병렬 DAG 스케줄링(<code>LLMCompiler</code>) 및 동적 권한·오염 추적 인터프리터(<code>CaMeL</code>, IEEE SaTML 2026)는 본 오프라인 선형 열거 시제품 범위 밖의 향후 과제입니다.</li>
             </ul>
           </article>
           <article class="std-card">
-            <h3>산업계 코드 실행 및 유닉스 철학 명령줄 하네스</h3>
+            <h3>산업계 비교 참고 및 유닉스 철학 명령줄 하네스</h3>
             <ul>
-              <li><strong>Anthropic “Code Execution with MCP” &amp; Cloudflare “Code Mode”</strong>: 도구 카탈로그를 온디맨드 탐색하고 대량 중간 데이터를 문맥 창 바깥에서 필터링해 토큰 75~99% 절감</li>
-              <li><strong>Mario Zechner (<code>Pi</code>)</strong>: 비대한 블랙박스 에이전트 대신 확률적 모델을 엄격한 스키마와 로컬 명령줄 인터페이스라는 결정론적 하네스로 감싸 예측 가능성 확보</li>
+              <li><strong>Anthropic “Code Execution with MCP” &amp; Cloudflare “Code Mode”</strong>: 외부 산업계 토큰 절감 참고 사례(본 저장소의 런타임 LLM 토큰 실측은 향후 실험 2 과제)</li>
+              <li><strong>Mario Zechner (<code>Pi</code>)</strong>: 비대한 블랙박스 에이전트 대신 확률적 모델을 엄격한 스키마와 로컬 명령줄 인터페이스라는 결정론적 하네스로 감싸는 실무 철학</li>
               <li><strong>Simon Willison (<code>llm</code>) · Daniel Miessler (<code>Fabric</code>)</strong>: 유닉스 표준 입출력 파이프(<code>stdin | stdout</code>)로 인공지능과 로컬 명령줄 도구를 합성하는 실무 생태계</li>
             </ul>
           </article>

@@ -5,13 +5,13 @@
 
 이 명령줄 인터페이스(CLI) 도구 모음의 목적은 확률적 추측에 의존하는 인공지능 개발 과정을 **결정론적(Deterministic)**으로 만드는 것입니다. `coralstay` 워크스페이스의 3계층 명령줄 도구(자체 제작 17종 · 외부 고정 39종 · 운영체제 기본 20종)를 4대 소프트웨어 아키텍처 패턴으로 조립해 탐색·계획·린트·감사·운영 점검을 매번 동일한 규격과 종료 코드로 수행하는 실측 `GIF`·`SVG` 다이어그램·`JSON` 정적 웹사이트 저장소입니다.
 
-## 설계 의도: 인공지능 에이전트를 위한 결정론적 제어 평면 (3-Plane Architecture)
+## 설계 의도: 인공지능 에이전트를 위한 결정론적 제어 평면 시제품 (3-Plane Architecture Prototype)
 
-이 프로젝트는 단순한 웹 전시가 아니라, **단일 정본 카탈로그 + 전선 포맷 타입 시스템 + 비트마스크 동적 계획법(Bitmask Dynamic Programming)**을 확률적 대형 언어 모델(Large Language Model) 앞단에 두는 **제어 평면(Control Plane)**으로 설계·실증하기 위해 만들었습니다.
+이 프로젝트는 **단일 정본 카탈로그 + 전선 포맷 타입 시스템 + 비트마스크 동적 계획법(Bitmask Dynamic Programming)**을 확률적 대형 언어 모델(Large Language Model) 앞단에 두는 **3-평면 제어 평면(Control Plane)** 목표 아키텍처의 **오프라인 정적 타입 파이프 조합 열거 시제품 및 쇼케이스**입니다. *(명확한 구현 경계: 현재 `scripts/pipe_dp.py`는 런타임 대형 언어 모델 호출·병렬 DAG 디스패처·동적 권한 오염 추적을 포함하지 않는 오프라인 정적 55정점 선형 파이프 열거기이며, 토큰 절감 실측은 향후 실험 2 실행형 제어 평면 승격 단계의 측정 대상입니다.)*
 
-1. **의도 계층 (Intent Layer — 대형 언어 모델)**: 목표 상태와 필수 통과 게이트 조건만 선언하고, 셸 명령어 플래그와 파이프 연결을 즉흥 추측하지 않습니다.
-2. **제어 평면 (Control Plane — 카탈로그 · 타입 그래프 · 비트마스크 동적 계획법)**: 선행 안전 게이트(`dry-run · req-lint · source-header · 정책 검증`) 충족 여부와 전선 타입 호환성을 상태 전이 그래프 구조 자체로 강제합니다. 이 쇼케이스는 그 제어 평면 설계가 실제 로컬 도구에서 동작함을 증명하는 스냅샷이며, 내부 탐색 엔진(`scripts/pipe_dp.py`)은 목표 기반 질의형 플래너의 기반입니다.
-3. **데이터 평면 (Data Plane — 표준 파이프 명령줄 도구 · 하드웨어 승인 게이트)**: 제어 평면이 증명한 파이프라인을 표준 입출력(`stdin`/`stdout`)과 표준 6키 `JSON` 봉투(`CLI-01 ~ CLI-09`)로 1회 결정론적 실행하고, 고위험 외부 푸시는 `enclave-ssh-queue` 하드웨어 승인 게이트로 최종 잠급니다.
+1. **의도 계층 (Intent Layer — 향후 대형 언어 모델 연동 목표)**: 목표 상태와 필수 통과 게이트 조건만 선언하고, 셸 명령어 플래그와 파이프 연결을 즉흥 추측하지 않도록 분리합니다.
+2. **제어 평면 (Control Plane — 현행 오프라인 타입 그래프 · 비트마스크 동적 계획법 시제품)**: 선행 안전 게이트(`dry-run · req-lint · source-header · 정책 검증`) 충족 여부와 전선 타입 호환성을 상태 전이 그래프로 검증·열거합니다. 내부 탐색 엔진(`scripts/pipe_dp.py`)은 향후 실행형 질의 플래너(`cli-catalog plan`)로 승격하기 전 단계의 오프라인 조합 시제품입니다.
+3. **데이터 평면 (Data Plane — 표준 파이프 명령줄 도구 · 하드웨어 승인 게이트)**: 조합된 파이프라인을 표준 입출력(`stdin`/`stdout`)과 표준 6키 `JSON` 봉투(`CLI-01 ~ CLI-09`)로 결정론적 실행하고, 고위험 외부 푸시는 `enclave-ssh-queue` 하드웨어 승인 게이트로 최종 잠급니다.
 
 ## 적용 아키텍처 및 4대 설계 패턴
 
@@ -20,18 +20,18 @@
 3. **봉투 패턴 (Envelope Pattern) 및 계약 기반 설계 (Design by Contract)**: 표준 6키 JSON 봉투(`schema_version`, `tool`, `command`, `verdict`, `summary`, `items`)와 `JSON Schema Draft 2020-12 (CLI-07)` 계약을 강제해 규격 위반 시 실패 닫힘(Fail-Closed)으로 즉시 차단합니다.
 4. **인공지능 에이전트의 코드 실행·도구 합성 패턴 (Tool Composition / CodeAct)**: 반복 함수 호출(Function Calling) 대신 전선 포맷 타입 시스템과 비트마스크 동적 계획법(`Bitmask Dynamic Programming`)으로 사전 증명된 유효 파이프라인 조합식을 한 번에 합성 실행합니다.
 
-## 학술·산업계 선행 근거 (Prior Art & Grounding)
+## 학술·산업계 개념적 영감 및 향후 목표 (Conceptual Inspiration & Future Targets)
 
-| 갈래 | 논문 · 프로젝트 · 실무자 | 출처 · 연도 | 이 아키텍처와의 연결 지점 |
+> **적용 범위 고지 (`AUDIT-05`)**: 아래 문헌은 본 오프라인 정적 파이프 열거 시제품이 이미 구현·실증한 기법이 아니라, **개념적 영감 및 향후 실행형 제어 평면(실험 2)에서 참고할 선행 연구**입니다. 현재 `pipe_dp.py`는 선형 유닉스 파이프 조합의 오프라인 열거(`SyPet`류 타입 도달성 탐색의 경량 시제품)까지만 구현합니다.
+
+| 갈래 | 논문 · 프로젝트 · 실무자 | 출처 · 연도 | 본 저장소와의 관계 (개념적 영감 vs 미구현 목표) |
 | :--- | :--- | :--- | :--- |
-| **뉴로-심볼릭 제어 평면** | **LLM-Modulo** (*LLMs Can't Plan, But Can Help Planning in LLM-Modulo Frameworks*, Subbarao Kambhampati 외, ASU) | ICML 2024 · `arXiv:2402.01817` | 대형 언어 모델은 제안기로 두고 외부 결정론적 기호 검증기·플래너가 계획 타당성을 통제 |
-| **형식 플래너 분리** | **LLM+P** (*Empowering Large Language Models with Optimal Planning Proficiency*, Bo Liu 외, UT Austin · Sony AI) | 2023 · `arXiv:2304.11477` | 자연어 의도 번역(언어 모델)과 최적 실행 계획 탐색(고전 기호 플래너) 분리 |
-| **타입 도구 그래프 탐색** | **ControlLLM** (*Augment Language Models with Tools by Searching on Graphs*, Zhaoyang Liu 외, Shanghai AI Lab) | 2023 · `arXiv:2310.17796` | 도구와 타입 호환 자원 간선(`Tool-Resource Edge`) 위에서 그래프 탐색(`Thoughts-on-Graph`)으로 유효 파이프라인 합성 |
-| **코드 행동 공간** | **CodeAct** (*Executable Code Actions Elicit Better LLM Agents*, Xingyao Wang 외, UIUC · Apple) | ICML 2024 · `arXiv:2402.01030` | 단발 `JSON` 함수 호출 대신 실행 가능한 코드·파이프 조합을 단일 행동 공간으로 사용 |
-| **컴파일러 DAG 스케줄링** | **LLMCompiler** (*An LLM Compiler for Parallel Function Calling*, Sehoon Kim 외, UC Berkeley) | ICML 2024 · `arXiv:2312.04511` | 도구 호출을 단방향 비순환 그래프(`DAG`) 계획·의존성 추적·병렬 실행으로 분리 |
-| **제어/데이터 흐름 분리** | **CaMeL** (*Defeating Prompt Injections by Design*, Edoardo Debenedetti 외, Google DeepMind · ETH Zurich) | 2025 · `arXiv:2503.18813` | 제어 흐름과 데이터 흐름을 구조적으로 분리하고 권한(`Capability`) 정책 게이트로 비인가 전이 차단 |
-| **산업계 코드 실행** | **Anthropic “Code Execution with MCP”** · **Cloudflare “Code Mode”** (`@cloudflare/codemode`) | 2025 | 도구 카탈로그를 온디맨드 탐색하고 대량 중간 데이터를 문맥 창 바깥에서 처리해 토큰 75~99% 절감 |
-| **유닉스 철학 CLI 하네스** | **Mario Zechner (`Pi`)** · **Simon Willison (`llm`)** · **Daniel Miessler (`Fabric`)** | 2023–2025 | 확률적 언어 모델을 엄격한 스키마와 로컬 유닉스 파이프(`stdin \| stdout`)라는 결정론적 하네스로 감싸 예측 가능성 확보 |
+| **타입 컴포넌트 합성 (직계 영감)** | **SyPet** (*Component-Based Synthesis for Complex APIs*, Yu Feng 외) | ACM POPL 2017 · `DOI:10.1145/3009837.3009851` | 입출력 타입 시그니처 기반 도구 연결 탐색(`pipe_dp.py` 오프라인 선형 파이프 열거의 직접 이론 영감) |
+| **뉴로-심볼릭 제어 평면 (향후 목표)** | **LLM-Modulo** (*LLMs Can't Plan, But Can Help Planning in LLM-Modulo Frameworks*, Subbarao Kambhampati 외, ASU) | ICML 2024 · `arXiv:2402.01817` | 향후 실행형 플래너 승격 시 언어 모델 제안기와 외부 기호 검증기 분리 참고(현재 미구현) |
+| **형식 플래너 분리 (향후 목표)** | **LLM+P** (*Empowering Large Language Models with Optimal Planning Proficiency*, Bo Liu 외) | 2023 · `arXiv:2304.11477` | 자연어 의도 번역과 기호 플래너 분리 목표 참고(현재 런타임 LLM 번역 미구현) |
+| **코드 행동 공간 (개념적 영감)** | **CodeAct** (*Executable Code Actions Elicit Better LLM Agents*, Xingyao Wang 외) | ICML 2024 · `arXiv:2402.01030` | 단발 JSON 호출 대신 조합 가능한 실행 코드·유닉스 파이프 행동 공간의 이론적 배경 |
+| **산업계 코드 실행 (외부 비교 참고)** | **Anthropic “Code Execution with MCP”** · **Cloudflare “Code Mode”** | 2025 | 외부 산업계 토큰 절감 사례 참고 *(본 저장소 자체 토큰 벤치마크는 아직 미수행)* |
+| **유닉스 철학 CLI 하네스** | **Mario Zechner (`Pi`)** · **Simon Willison (`llm`)** · **Daniel Miessler (`Fabric`)** | 2023–2025 | 로컬 유닉스 파이프(`stdin \| stdout`) 기반 결정론적 명령줄 하네스 실무 계보 |
 
 ## 설계 요약 (`Why · How · Verify · Limit`)
 
