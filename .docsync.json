@@ -1,17 +1,36 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "repository": "coralstay/cli-showcase",
-  "mode": "archive",
+  "project_type": "verification_lab",
+  "mode": "tool",
+  "documents": {
+    "architecture": "docs/GUIDE.md",
+    "scenarios": "tapes/",
+    "cicd": "specs/TEST_PLAN.md",
+    "docs_index": "specs/",
+    "verification": "docs/docsync/VERIFICATION.md"
+  },
+  "not_applicable": {
+    "references": "별도 외부 참고 문헌 디렉터리를 두지 않고 README.md와 docs/GUIDE.md 본문의 AUDIT-05 선행 연구 표(SyPet 등) 및 specs/ 표준 명세에 근거를 직접 통합 관리함"
+  },
+  "readme_format": {
+    "files": [
+      "README.md",
+      "docs/GUIDE.md",
+      "specs/PROJECT_CHARTER.md",
+      "specs/SRS.md",
+      "specs/RTM.md",
+      "specs/TEST_PLAN.md"
+    ],
+    "check_summary_card": true,
+    "check_sections": true,
+    "forbid_heading_emoji": true,
+    "check_relative_links": true,
+    "check_tables": true,
+    "max_readme_lines": 220
+  },
   "facts_output": "docs/docsync/facts.v1.json",
   "evidence_output": "docs/docsync/evidence.v1.json",
   "verification_doc": "docs/docsync/VERIFICATION.md",
-  "legacy_dir": "docs/.legacy",
-  "claim_lint": {
-    "files": [
-      "README.md"
-    ],
-    "check_relative_links": true,
-    "check_make_targets": false,
-    "check_format_spec": true
-  }
+  "legacy_dir": "docs/.legacy"
 }
