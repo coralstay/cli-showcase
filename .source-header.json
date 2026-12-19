@@ -1,4 +1,15 @@
 {
-  "include": ["scripts/*.py", "tests/*.py", "specs/*.md"],
-  "exclude": ["docs/**"]
+  "include": [
+    "scripts/*.py",
+    "tests/*.py",
+    "specs/*.md"
+  ],
+  "exclude": [
+    "docs/**",
+    "docs/docsync/facts.v1.json",
+    "docs/docsync/evidence.v1.json",
+    "docs/.legacy/**",
+    "**/.legacy/**",
+    "**/*.legacy"
+  ]
 }
