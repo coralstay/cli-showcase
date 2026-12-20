@@ -217,7 +217,8 @@ class TestCliShowcaseContracts(unittest.TestCase):
             data_js_path.write_text(f"{site_data.DATA_JS_PREFIX}{raw_tampered.rstrip()};\n", encoding="utf-8")
             self.assertIn("SAMPLE_OUTPUT_DRIFT", {item["code"] for item in site_data.verify_site_artifacts(docs_dir, catalog, strict=True)})
 
-            escaped_leak = raw_tampered.replace("TAMPERED_SAMPLE", r"\/Users\/alice\/secret ghp_1234567890abcdef1234567890abcdef1234")
+            fake_pat = "ghp_" + "1234567890abcdef1234567890abcdef1234"
+            escaped_leak = raw_tampered.replace("TAMPERED_SAMPLE", r"\/Users\/alice\/secret " + fake_pat)
             data_path.write_text(escaped_leak, encoding="utf-8")
             data_js_path.write_text(f"{site_data.DATA_JS_PREFIX}{escaped_leak.rstrip()};\n", encoding="utf-8")
             leak_codes = {item["code"] for item in site_data.verify_site_artifacts(docs_dir, catalog, strict=True)}

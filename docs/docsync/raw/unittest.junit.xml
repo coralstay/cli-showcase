@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+  <testsuite name="test_cli_showcase.TestCliShowcaseContracts" tests="11" failures="0" errors="0" skipped="0">
+    <testcase classname="test_cli_showcase.TestCliShowcaseContracts" name="test_001_invalid_catalog_and_boolean_version_rejected_with_exit_2" />
+    <testcase classname="test_cli_showcase.TestCliShowcaseContracts" name="test_003_deterministic_dataset_assembly_and_real_disk_write_idempotency" />
+    <testcase classname="test_cli_showcase.TestCliShowcaseContracts" name="test_004_dry_run_emits_canonical_json_without_writing_disk" />
+    <testcase classname="test_cli_showcase.TestCliShowcaseContracts" name="test_005_live_docs_pass_strict_integrity_check_within_2000ms" />
+    <testcase classname="test_cli_showcase.TestCliShowcaseContracts" name="test_006_fault_injection_blocks_gif_truncation_leaks_and_dataset_drift" />
+    <testcase classname="test_cli_showcase.TestCliShowcaseContracts" name="test_006b_fault_injection_blocks_data_tampering_escaped_leaks_and_breakout" />
+    <testcase classname="test_cli_showcase.TestCliShowcaseContracts" name="test_007_sanitize_public_text_redacts_home_paths" />
+    <testcase classname="test_cli_showcase.TestCliShowcaseContracts" name="test_008_static_page_contains_deterministic_lead_architecture_svgs_and_wcag_tokens" />
+    <testcase classname="test_cli_showcase.TestCliShowcaseContracts" name="test_009_closed_pipe_exits_141_without_stderr_traceback" />
+    <testcase classname="test_cli_showcase.TestCliShowcaseContracts" name="test_010_owasp_asvs_blocks_duplicate_attrs_csp_smuggling_and_html_sinks" />
+    <testcase classname="test_cli_showcase.TestCliShowcaseContracts" name="test_010b_owasp_asvs_blocks_css_escapes_js_sinks_and_missing_dom_wiring" />
+  </testsuite>
+  <testsuite name="test_pipe_dp_and_runtime.TestPipeDynamicProgrammingAndRuntime" tests="5" failures="0" errors="0" skipped="0">
+    <testcase classname="test_pipe_dp_and_runtime.TestPipeDynamicProgrammingAndRuntime" name="test_002_python_stdlib_only_zero_third_party_imports" />
+    <testcase classname="test_pipe_dp_and_runtime.TestPipeDynamicProgrammingAndRuntime" name="test_011_bitmask_table_matches_enumeration_with_zero_duplicates" />
+    <testcase classname="test_pipe_dp_and_runtime.TestPipeDynamicProgrammingAndRuntime" name="test_011b_heavy_vertex_classification_and_safety_guard_syntax" />
+    <testcase classname="test_pipe_dp_and_runtime.TestPipeDynamicProgrammingAndRuntime" name="test_012_javascript_runtime_dom_rendering_and_prototype_guards" />
+    <testcase classname="test_pipe_dp_and_runtime.TestPipeDynamicProgrammingAndRuntime" name="test_012b_live_zero_cache_pipes_sigpipe_wrapper_and_rtm_traceability" />
+  </testsuite>
+</testsuites>

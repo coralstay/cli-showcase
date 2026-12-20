@@ -5,15 +5,15 @@ authors: [coralstay, ai-antigravity]
 license: AGPL-3.0-only
 status: draft
 created_date: '2026-12-17'
-updated_date: '2026-12-19'
+updated_date: '2026-12-20'
 ---
 
 # cli-showcase
 
-- **소개**: 확률적 추측에 의존하는 인공지능 개발 과정을 결정론적(Deterministic)으로 전환하기 위해 `coralstay` 워크스페이스의 3계층 명령줄 도구(정본 카탈로그 자체 제작 19종 · 외부 고정 39종 · 운영체제 기본 20종, 총 78종)를 4대 아키텍처 패턴으로 조립한 오프라인 정적 타입 파이프 열거 시제품 및 실측 `GIF`·`SVG`·`JSON` 정적 웹사이트 저장소입니다.
-- **실측 · 특징**: 현행 빌드 스냅샷 기준 모델링 명령 56종(96개 단계 정점 · 36개 전선 타입 · 1,581개 유효 파이프 경로: 경량 1,182 · 무거움 399 · 자체 도구 포함 1,179)과 17종 실측 터미널 `GIF`(`1200x680`)를 수록하며, 무빌드 정적 웹페이지는 엄격 `Content-Security-Policy` 화이트리스트 · `innerHTML` 0건 · 외부 자원 0건을 준수합니다. 단, `scripts/pipe_dp.py`는 런타임 대형 언어 모델 호출·병렬 디스패처·토큰 벤치마크가 없는 오프라인 정적 선형 파이프 열거 시제품입니다.
+- **소개**: 확률적 추측에 의존하는 인공지능 개발 과정을 결정론적(Deterministic)으로 전환하기 위해 `coralstay` 워크스페이스의 3계층 명령줄 도구(정본 카탈로그 자체 제작 21종 · 외부 고정 39종 · 운영체제 기본 20종, 총 80종)를 4대 아키텍처 패턴으로 조립한 오프라인 정적 타입 파이프 열거 시제품 및 실측 `GIF`·`SVG`·`JSON` 정적 웹사이트 저장소입니다.
+- **실측 · 특징**: 현행 빌드 스냅샷 기준 모델링 명령 59종(102개 단계 정점 · 36개 전선 타입 · 1,689개 유효 파이프 경로: 경량 1,254 · 무거움 435 · 자체 도구 포함 1,287)과 18종 실측 터미널 `GIF`(`1200x680`)를 수록하며, 무빌드 정적 웹페이지는 엄격 `Content-Security-Policy` 화이트리스트 · `innerHTML` 0건 · 외부 자원 0건을 준수합니다. 단, `scripts/pipe_dp.py`는 런타임 대형 언어 모델 호출·병렬 디스패처·토큰 벤치마크가 없는 오프라인 정적 선형 파이프 열거 시제품입니다.
 - **쇼케이스 · 실행**: 라이브 GitHub Pages (`https://coralstay.github.io/cli-showcase/`) · 데이터 검증 (`python3 -B scripts/build_site.py --check --strict --json`) · 로컬 미리보기 (`python3 -m http.server 8080 --directory docs`)
-- **설계 · 시나리오 문서**: [아키텍처·패턴·선행 연구 가이드 (`docs/GUIDE.md`)](docs/GUIDE.md) · [17종 녹화 시나리오 (`tapes/`)](tapes/) · [검증 게이트·테스트 계획 (`specs/TEST_PLAN.md`)](specs/TEST_PLAN.md) · [공학 명세 정본 (`specs/`)](specs/)
+- **설계 · 시나리오 문서**: [아키텍처·패턴·선행 연구 가이드 (`docs/GUIDE.md`)](docs/GUIDE.md) · [18종 녹화 시나리오 (`tapes/`)](tapes/) · [검증 게이트·테스트 계획 (`specs/TEST_PLAN.md`)](specs/TEST_PLAN.md) · [공학 명세 정본 (`specs/`)](specs/)
 - **실측 · 근거**: [표준 문서일치 리포트 (`VERIFICATION.md`)](docs/docsync/VERIFICATION.md) · [요구사항 명세 (`SRS.md`)](specs/SRS.md) · [양방향 추적성 매트릭스 (`RTM.md`)](specs/RTM.md)
 
 ---
@@ -24,10 +24,10 @@ updated_date: '2026-12-19'
 
 ```mermaid
 flowchart LR
-    Catalog["bin-cli-catalog.json<br/>3계층 78종 단일 정본"] --> DP["scripts/pipe_dp.py<br/>4단계 전선 타입 비트마스크 DP<br/>(오프라인 선형 열거 시제품)"]
-    Tapes["tapes/*.tape (17종)<br/>vhs 결정론적 GIF 녹화"] --> Builder["scripts/build_site.py<br/>경로 살균(~) · 원자적 빌드 · ASVS 검증"]
+    Catalog["bin-cli-catalog.json<br/>3계층 80종 단일 정본"] --> DP["scripts/pipe_dp.py<br/>4단계 전선 타입 비트마스크 DP<br/>(오프라인 선형 열거 시제품)"]
+    Tapes["tapes/*.tape (18종)<br/>vhs 결정론적 GIF 녹화"] --> Builder["scripts/build_site.py<br/>경로 살균(~) · 원자적 빌드 · ASVS 검증"]
     DP --> Builder
-    Builder --> Site["docs/ 무빌드 정적 웹<br/>data.json · data.js · SVG · GIF 17종"]
+    Builder --> Site["docs/ 무빌드 정적 웹<br/>data.json · data.js · SVG · GIF 18종"]
 ```
 
 | 평면 · 패턴 | 현행 구현 상태 | 역할 및 계약 |
@@ -55,7 +55,7 @@ flowchart LR
 ```text
 cli-showcase/
 ├── specs/                     # PMBOK 8 헌장(PROJECT_CHARTER) · EARS SRS · RTM · TEST_PLAN · 실측 샘플 JSON
-├── tapes/                     # vhs 선언형 터미널 파이프 녹화 스크립트 17종 (01~17 + _common.tape)
+├── tapes/                     # vhs 선언형 터미널 파이프 녹화 스크립트 18종 (01~18 + _common.tape)
 ├── scripts/                   # pipe_dp.py (비트마스크 DP) · scenarios.py · site_data.py · build_site.py (표준 라이브러리 전용)
 ├── docs/                      # GitHub Pages 무빌드 정적 웹 (index.html, app.js, styles.css, data.json/js, assets/gifs/), GUIDE.md, docsync/
 ├── tests/                     # test_cli_showcase.py · test_pipe_dp_and_runtime.py (ASVS · WCAG · DP 동치 · JS 런타임)
@@ -75,7 +75,7 @@ python3 -B scripts/build_site.py --capture-samples --json
 # 2. 자산·카탈로그·OWASP ASVS 정적 보안 무결성 검증
 python3 -B scripts/build_site.py --check --strict --json
 
-# 3. 17개 실행 화면 GIF 재생성 (로컬 vhs 및 ~/githubs/bin 필요)
+# 3. 18개 실행 화면 GIF 재생성 (로컬 vhs 및 ~/githubs/bin 필요)
 for tape in tapes/[01]*.tape; do vhs "$tape"; done
 
 # 4. 로컬 정적 웹 미리보기 및 단위·문서일치 검증
@@ -90,15 +90,15 @@ docsync check --strict .
 
 | 구분 | 문서 · 경로 | 내용 |
 | :--- | :--- | :--- |
-| **상세 아키텍처 · 가이드** | [`docs/GUIDE.md`](docs/GUIDE.md) | 3-평면 제어 평면 시제품, 4대 설계 패턴, `AUDIT-05` 선행 연구 전체 표(`SyPet` 포함), `Why · How · Verify · Limit`, 17종 시나리오 표, `G1~G5` 명령 |
+| **상세 아키텍처 · 가이드** | [`docs/GUIDE.md`](docs/GUIDE.md) | 3-평면 제어 평면 시제품, 4대 설계 패턴, `AUDIT-05` 선행 연구 전체 표(`SyPet` 포함), `Why · How · Verify · Limit`, 18종 시나리오 표, `G1~G5` 명령 |
 | **프로젝트 헌장 · 범위** | [`specs/PROJECT_CHARTER.md`](specs/PROJECT_CHARTER.md) | `PMBOK 8판 Table 4-1` 프로젝트 목적, 성공 기준, 리스크 분류, 마일스톤, 명시적 제외 범위 |
 | **요구사항 명세서 (`SRS`)** | [`specs/SRS.md`](specs/SRS.md) | `ISO/IEC/IEEE 29148` · `EARS` 6대 구문 기반 상위 목표(`G-001~G-003`), `ASM`·`FR`·`NFR` 명세 |
 | **양방향 추적성 (`RTM`)** | [`specs/RTM.md`](specs/RTM.md) | 요구사항 ↔ 설계 결정(`ADR-001~ADR-008`) ↔ 구현 심볼 ↔ 검증 오라클(`TEST-001~TEST-012`) 매트릭스 |
 | **테스트 계획 · 게이트** | [`specs/TEST_PLAN.md`](specs/TEST_PLAN.md) | `ISO 29119-3` · `ISTQB v4.0.1` · `OWASP ASVS v5.0` 리스크 기반 테스트 계획 및 `SWEBOK G1~G5` 자동화 게이트 |
-| **실전 녹화 시나리오** | [`tapes/`](tapes/) | 17종 실제 명령줄 파이프 `vhs` 녹화 스크립트(`01-catalog-audit.tape` ~ `17-turn-matrix-rubric.tape`) |
+| **실전 녹화 시나리오** | [`tapes/`](tapes/) | 18종 실제 명령줄 파이프 `vhs` 녹화 스크립트(`01-catalog-audit.tape` ~ `18-docsync-refactoring-gates.tape`) |
 | **표준 문서일치 리포트** | [`docs/docsync/VERIFICATION.md`](docs/docsync/VERIFICATION.md) | `docsync v2` 단일 사실 원장(`facts.v1.json`) 기반 표준 검증 메타 리포트 |
 | **전체 공학 명세 디렉터리** | [`specs/`](specs/) | 프로젝트 헌장·요구사항·추적성·테스트 계획·실측 샘플(`captured-samples.json`) 전체 |
-| **정적 웹 · 가이드 디렉터리** | [`docs/`](docs/) | GitHub Pages 무빌드 정적 웹사이트, 실측 `GIF` 17종, `GUIDE.md`, `docsync/` 산출물 |
+| **정적 웹 · 가이드 디렉터리** | [`docs/`](docs/) | GitHub Pages 무빌드 정적 웹사이트, 실측 `GIF` 18종, `GUIDE.md`, `docsync/` 산출물 |
 
 - 별도 참고 문헌 디렉터리(`references`)는 두지 않고, `AUDIT-05` 학술·산업계 선행 연구(`SyPet` 등)와 적용 공학·보안 표준 근거를 본 문서, [`docs/GUIDE.md`](docs/GUIDE.md), [`specs/`](specs/)에 직접 통합 관리합니다(`.docsync.json` `not_applicable` 명시).
 
@@ -108,5 +108,5 @@ docsync check --strict .
 
 - **오프라인 시제품 경계 (`AUDIT-05`)**: 현재 `scripts/pipe_dp.py`는 런타임 대형 언어 모델 호출, 병렬 단방향 비순환 그래프 디스패처, 동적 권한 오염 추적, 자체 토큰 절감 벤치마크를 구현하지 않으며, 오프라인 정적 선형 파이프 열거 시제품까지만 제공합니다.
 - **정적 웹사이트 제외 범위**: 백엔드 API, 사용자 로그인·인증, 브라우저 내 원격 셸 실행기, 외부 분석 스크립트·외부 CDN 자원(`0건`)은 의도적으로 제외했습니다.
-- **재생성 및 카탈로그 동기화 한계**: `GIF` 재생성은 로컬 `vhs`와 `~/githubs/bin/` 설치 환경이 필요하며, `bin-cli-catalog.json` 정본에 신규 추가된 19번째 자체 도구(`docsync`)는 현행 `pipe_dp.py`(77종) 및 `docs/data.json` 빌드 스냅샷에 아직 편입 전 상태입니다.
+- **재생성 및 카탈로그 동기화 한계**: `GIF` 재생성은 로컬 `vhs`와 `~/githubs/bin/` 설치 환경이 필요하며, `bin-cli-catalog.json` 정본에 신규 자체 도구가 추가될 때마다 `pipe_dp.py`·`scenarios.py`·`docs/data.json` 스냅샷을 함께 동기화해야 합니다.
 - **라이선스**: [`AGPL-3.0-only`](LICENSE)

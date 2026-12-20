@@ -2,20 +2,20 @@
   "schema_version": 1,
   "catalog_version": "1.1.0",
   "counts": {
-    "self": 18,
+    "self": 21,
     "oss": 39,
     "builtin": 20,
-    "total": 77,
-    "scenarios": 17,
+    "total": 80,
+    "scenarios": 18,
     "audit_rules": 9,
-    "audit_checks_total": 162,
-    "dp_total": 1581,
-    "dp_light": 1182,
-    "dp_heavy": 399,
-    "dp_self_anchored": 1179,
-    "dp_self_light": 951,
-    "dp_self_heavy": 228,
-    "dp_modeled_commands": 56,
+    "audit_checks_total": 189,
+    "dp_total": 1689,
+    "dp_light": 1254,
+    "dp_heavy": 435,
+    "dp_self_anchored": 1287,
+    "dp_self_light": 1023,
+    "dp_self_heavy": 264,
+    "dp_modeled_commands": 59,
     "dp_unmodeled_commands": 21,
     "dp_wire_types": 36
   },
@@ -396,45 +396,67 @@
       "gif_path": "assets/gifs/17-turn-matrix-rubric.gif",
       "tape_path": "tapes/17-turn-matrix-rubric.tape",
       "sample_output": "{\n  \"tool\": \"cli-matrix\",\n  \"verdict\": \"PASS\",\n  \"summary\": {\n    \"experiment_id\": \"EXP-2\",\n    \"arm\": \"cli-only\",\n    \"task_id\": \"TASK-01\",\n    \"agent\": \"unknown\",\n    \"turns_total\": 1,\n    \"turns_with_commands\": 1,\n    \"total_calls\": 1,\n    \"total_stages\": 3,\n    \"tier_counts\": {\n      \"self\": 2,\n      \"oss\": 1,\n      \"builtin\": 0,\n      \"unregistered\": 0\n    }\n  },\n  \"axis2\": {\n    \"axis\": \"axis_2_catalog_adherence\",\n    \"score\": 3,\n    \"max_score\": 3,\n    \"status\": \"automated\",\n    \"catalog_adherence_ratio\": 1.0,\n    \"unregistered_stages\": 0,\n    \"top_unregistered\": {}\n  },\n  \"axis5\": {\n    \"axis\": \"axis_5_efficiency\",\n    \"score\": 3,\n    \"max_score\": 3,\n    \"status\": \"automated\",\n    \"piped_ratio\": 1.0,\n    \"failure_ratio\": 0.0,\n    \"failed_calls\": 0\n  }\n}"
+    },
+    {
+      "id": "18-docsync-refactoring-gates",
+      "order": 18,
+      "tier_combo": "self+oss",
+      "title": "문서 정합성(docsync) · 기계적·도메인 리팩토링 검증 게이트 파이프",
+      "ai_capability": "오프라인 문서 매트릭스 엄격 검증(docsync), 기계적 리팩토링 27전략 카탈로그(refactoring-mechanical), 도메인 리팩토링 코퍼스 회귀 검증(refactoring-domain)을 표준 6키 JSON 봉투와 jq 투영으로 한 번에 점검합니다.",
+      "command": "docsync check cli-showcase --strict --json | jq '{tool, command, verdict, summary}'",
+      "full_audit_command": "refactoring-mechanical catalog --json | jq '{tool, command, verdict, summary}' && refactoring-domain evolve dev-tools/refactoring-domain/corpus --strict --json | jq '{tool, command, verdict, summary: {fixtures_total: .summary.fixtures_total, passed: .summary.passed, failed: .summary.failed, regressions: .summary.regressions}}'",
+      "tools": [
+        "docsync",
+        "refactoring-mechanical",
+        "refactoring-domain",
+        "jq"
+      ],
+      "pipe_types": [
+        "audit-report",
+        "status-report"
+      ],
+      "gif_path": "assets/gifs/18-docsync-refactoring-gates.gif",
+      "tape_path": "tapes/18-docsync-refactoring-gates.tape",
+      "sample_output": "{\n  \"tool\": \"docsync\",\n  \"command\": \"check\",\n  \"verdict\": \"PASS\",\n  \"summary\": {\n    \"findings\": 0,\n    \"repository\": \"coralstay/cli-showcase\",\n    \"strict\": true\n  }\n}"
     }
   ],
   "dp": {
-    "vertex_count": 96,
-    "edge_count": 535,
-    "modeled_command_count": 56,
+    "vertex_count": 102,
+    "edge_count": 577,
+    "modeled_command_count": 59,
     "unmodeled_command_count": 21,
     "wire_type_count": 36,
-    "dp_state_count": 507,
+    "dp_state_count": 513,
     "repeated_cmd_bit_width": 8,
-    "total_all": 1581,
-    "total_light": 1182,
-    "total_heavy": 399,
-    "total_self_anchored": 1179,
-    "total_self_anchored_light": 951,
-    "total_self_anchored_heavy": 228,
+    "total_all": 1689,
+    "total_light": 1254,
+    "total_heavy": 435,
+    "total_self_anchored": 1287,
+    "total_self_anchored_light": 1023,
+    "total_self_anchored_heavy": 264,
     "by_mask": {
       "self": 14,
-      "self+oss": 261,
-      "self+builtin": 349,
-      "self+oss+builtin": 555,
+      "self+oss": 309,
+      "self+builtin": 361,
+      "self+oss+builtin": 603,
       "oss": 67,
       "builtin": 127,
       "oss+builtin": 208
     },
     "light_by_mask": {
       "self": 14,
-      "self+oss": 185,
-      "self+builtin": 322,
-      "self+oss+builtin": 430,
+      "self+oss": 215,
+      "self+builtin": 334,
+      "self+oss+builtin": 460,
       "oss": 6,
       "builtin": 127,
       "oss+builtin": 98
     },
     "heavy_by_mask": {
       "self": 0,
-      "self+oss": 76,
+      "self+oss": 94,
       "self+builtin": 27,
-      "self+oss+builtin": 125,
+      "self+oss+builtin": 143,
       "oss": 61,
       "builtin": 0,
       "oss+builtin": 110
@@ -442,8 +464,8 @@
     "by_length_and_mask": {
       "2": {
         "self": 14,
-        "self+oss": 100,
-        "self+builtin": 118,
+        "self+oss": 130,
+        "self+builtin": 130,
         "self+oss+builtin": 0,
         "oss": 43,
         "builtin": 52,
@@ -451,9 +473,9 @@
       },
       "3": {
         "self": 0,
-        "self+oss": 118,
+        "self+oss": 136,
         "self+builtin": 174,
-        "self+oss+builtin": 218,
+        "self+oss+builtin": 254,
         "oss": 24,
         "builtin": 75,
         "oss+builtin": 149
@@ -462,7 +484,7 @@
         "self": 0,
         "self+oss": 43,
         "self+builtin": 57,
-        "self+oss+builtin": 337,
+        "self+oss+builtin": 349,
         "oss": 0,
         "builtin": 0,
         "oss+builtin": 0
@@ -477,7 +499,7 @@
           "cli-audit"
         ],
         "pipeline": "cli-catalog list --kind self --format ndjson | cli-audit --from-stdin --jobs 4 --timeout 15 --help-contract --broken-pipe --strict --json",
-        "description": "자체 제작 도구 카탈로그 줄바꿈 구분 JSON 스트리밍 -> 자체 18종 CLI-01~CLI-09 병렬 블랙박스 계약 감사"
+        "description": "자체 제작 도구 카탈로그 줄바꿈 구분 JSON 스트리밍 -> 자체 21종 CLI-01~CLI-09 병렬 블랙박스 계약 감사"
       },
       {
         "length": 2,
@@ -487,7 +509,7 @@
           "cli-audit"
         ],
         "pipeline": "cli-catalog list --kind self --json | cli-audit --from-stdin --jobs 4 --timeout 15 --help-contract --broken-pipe --strict --json",
-        "description": "자체 제작 도구 카탈로그 JSON 조회 -> 자체 18종 CLI-01~CLI-09 병렬 블랙박스 계약 감사"
+        "description": "자체 제작 도구 카탈로그 JSON 조회 -> 자체 21종 CLI-01~CLI-09 병렬 블랙박스 계약 감사"
       },
       {
         "length": 2,
@@ -1197,6 +1219,96 @@
           "weight_category": "light",
           "snippet": "build-diagrams --dry-run --format ndjson",
           "role_ko": "다이어그램 빌드 대상 NDJSON 미리보기",
+          "preserves_type": false
+        },
+        {
+          "id": "s0:docsync-check",
+          "cmd": "docsync",
+          "kind": "self",
+          "stage": 0,
+          "in_types": [],
+          "out_types": [
+            "ae01-envelope:json"
+          ],
+          "heavy": false,
+          "weight_category": "light",
+          "snippet": "docsync check cli-showcase --strict --json",
+          "role_ko": "프로젝트 문서 매트릭스·README 5절 정합성 엄격 검증 JSON 보고",
+          "preserves_type": false
+        },
+        {
+          "id": "s0:docsync-status",
+          "cmd": "docsync",
+          "kind": "self",
+          "stage": 0,
+          "in_types": [],
+          "out_types": [
+            "ae01-envelope:json"
+          ],
+          "heavy": false,
+          "weight_category": "light",
+          "snippet": "docsync status cli-showcase --json",
+          "role_ko": "저장소 문서 매트릭스·수집기·배지 현황 JSON 조회",
+          "preserves_type": false
+        },
+        {
+          "id": "s0:refactor-mech-catalog",
+          "cmd": "refactoring-mechanical",
+          "kind": "self",
+          "stage": 0,
+          "in_types": [],
+          "out_types": [
+            "ae01-envelope:json"
+          ],
+          "heavy": false,
+          "weight_category": "light",
+          "snippet": "refactoring-mechanical catalog --json",
+          "role_ko": "기계적 리팩토링 13언어·8프레임워크·27전략 카탈로그 JSON 조회",
+          "preserves_type": false
+        },
+        {
+          "id": "s0:refactor-mech-scan",
+          "cmd": "refactoring-mechanical",
+          "kind": "self",
+          "stage": 0,
+          "in_types": [],
+          "out_types": [
+            "ae01-envelope:json"
+          ],
+          "heavy": false,
+          "weight_category": "light",
+          "snippet": "refactoring-mechanical scan cli-showcase --stateless --json",
+          "role_ko": "저장소 테스트 준비도(L0~L3) 및 기계적 리팩토링 사전 스캔 JSON 보고",
+          "preserves_type": false
+        },
+        {
+          "id": "s0:refactor-domain-evolve",
+          "cmd": "refactoring-domain",
+          "kind": "self",
+          "stage": 0,
+          "in_types": [],
+          "out_types": [
+            "ae01-envelope:json"
+          ],
+          "heavy": false,
+          "weight_category": "light",
+          "snippet": "refactoring-domain evolve dev-tools/refactoring-domain/corpus --strict --json",
+          "role_ko": "도메인 리팩토링 이중 진화 루프 코퍼스 회귀 검증 JSON 보고",
+          "preserves_type": false
+        },
+        {
+          "id": "s0:refactor-domain-probe",
+          "cmd": "refactoring-domain",
+          "kind": "self",
+          "stage": 0,
+          "in_types": [],
+          "out_types": [
+            "ae01-envelope:json"
+          ],
+          "heavy": false,
+          "weight_category": "light",
+          "snippet": "refactoring-domain probe cli-showcase --json",
+          "role_ko": "도메인 코어 비결정성 5요소 및 시간 결합도 정적 진단 JSON 보고",
           "preserves_type": false
         },
         {
@@ -2012,7 +2124,7 @@
           "heavy": false,
           "weight_category": "light",
           "snippet": "cli-audit --from-stdin --jobs 4 --timeout 15 --help-contract --broken-pipe --strict --json",
-          "role_ko": "자체 18종 CLI-01~CLI-09 병렬 블랙박스 계약 감사",
+          "role_ko": "자체 21종 CLI-01~CLI-09 병렬 블랙박스 계약 감사",
           "preserves_type": false
         },
         {
@@ -3973,6 +4085,270 @@
             "to": "s3:python3-ndjson-count",
             "types": [
               "ae01-record:ndjson"
+            ]
+          }
+        ],
+        "s0:docsync-check": [
+          {
+            "to": "s1:yq-yaml",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s1:python3-project",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s2:conftest",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:jq-ae01-summary",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:yq-ae01-summary",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:bat-view",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:python3-verdict-gate",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          }
+        ],
+        "s0:docsync-status": [
+          {
+            "to": "s1:yq-yaml",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s1:python3-project",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s2:conftest",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:jq-ae01-summary",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:yq-ae01-summary",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:bat-view",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:python3-verdict-gate",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          }
+        ],
+        "s0:refactor-mech-catalog": [
+          {
+            "to": "s1:yq-yaml",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s1:python3-project",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s2:conftest",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:jq-ae01-summary",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:yq-ae01-summary",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:bat-view",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:python3-verdict-gate",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          }
+        ],
+        "s0:refactor-mech-scan": [
+          {
+            "to": "s1:yq-yaml",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s1:python3-project",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s2:conftest",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:jq-ae01-summary",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:yq-ae01-summary",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:bat-view",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:python3-verdict-gate",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          }
+        ],
+        "s0:refactor-domain-evolve": [
+          {
+            "to": "s1:yq-yaml",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s1:python3-project",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s2:conftest",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:jq-ae01-summary",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:yq-ae01-summary",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:bat-view",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:python3-verdict-gate",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          }
+        ],
+        "s0:refactor-domain-probe": [
+          {
+            "to": "s1:yq-yaml",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s1:python3-project",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s2:conftest",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:jq-ae01-summary",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:yq-ae01-summary",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:bat-view",
+            "types": [
+              "ae01-envelope:json"
+            ]
+          },
+          {
+            "to": "s3:python3-verdict-gate",
+            "types": [
+              "ae01-envelope:json"
             ]
           }
         ],
@@ -6272,13 +6648,18 @@
         "cli-audit",
         "cli-catalog",
         "cli-matrix",
+        "docsync",
         "eng-standards",
+        "refactoring-domain",
+        "refactoring-mechanical",
         "req-lint",
         "source-header",
         "troubleshooting",
         "upkeep"
       ],
-      "consumers": []
+      "consumers": [
+        "refactoring-mechanical"
+      ]
     },
     {
       "pipe_type": "markdown-doc",
@@ -6301,6 +6682,8 @@
       "consumers": [
         "build-diagrams",
         "cli-audit",
+        "refactoring-domain",
+        "refactoring-mechanical",
         "req-lint",
         "source-header"
       ]
@@ -6314,8 +6697,11 @@
         "ck",
         "dev-toolchain",
         "dev-toolchain-uninstall",
+        "docsync",
         "git-commit-tool",
         "krayctl",
+        "refactoring-domain",
+        "refactoring-mechanical",
         "upkeep"
       ],
       "consumers": []
@@ -7407,6 +7793,34 @@
       ]
     },
     {
+      "cmd": "docsync",
+      "kind": "self",
+      "origin": "github-repo",
+      "domain": "governance",
+      "language": "python",
+      "repo": "docsync",
+      "summary": "외부 의존성 없는 오프라인 결정론적 프로젝트 유형별 문서 매트릭스·README 5단 포맷 검증·스캐폴딩·구조화 원시 사실 원장·SVG 배지 엔진",
+      "formats": [
+        "text",
+        "json",
+        "ndjson"
+      ],
+      "stdin_flag": null,
+      "stdin_types": [
+        "none"
+      ],
+      "stdout_types": [
+        "audit-report",
+        "status-report"
+      ],
+      "examples": [
+        "docsync status . --json",
+        "docsync scaffold . --json",
+        "docsync check . --strict --json",
+        "docsync hub . --workspace-root .. --check --json"
+      ]
+    },
+    {
       "cmd": "eng-standards",
       "kind": "self",
       "origin": "github-repo",
@@ -7430,6 +7844,59 @@
       "examples": [
         "eng-standards list --json",
         "eng-standards search \"ISO 29119\" --format ndjson | jq -r '.path'"
+      ]
+    },
+    {
+      "cmd": "refactoring-domain",
+      "kind": "self",
+      "origin": "github-repo",
+      "domain": "governance",
+      "language": "python",
+      "repo": "dev-tools/refactoring-domain",
+      "summary": "반례 주도 이중 진화 루프 기반 도메인 로직 리팩토링(Domain Refactoring) 보편 검증 명령줄 인터페이스",
+      "formats": [
+        "text",
+        "json",
+        "ndjson"
+      ],
+      "stdin_flag": "--from-stdin",
+      "stdin_types": [
+        "path-list"
+      ],
+      "stdout_types": [
+        "audit-report",
+        "status-report"
+      ],
+      "examples": [
+        "refactoring-domain probe /path/to/repo --json",
+        "refactoring-domain evolve /path/to/corpus --strict --json"
+      ]
+    },
+    {
+      "cmd": "refactoring-mechanical",
+      "kind": "self",
+      "origin": "github-repo",
+      "domain": "governance",
+      "language": "python",
+      "repo": "dev-tools/refactoring-mechanical",
+      "summary": "기계적 리팩토링(Mechanical Refactoring) 전용 13개 언어·8개 프레임워크·PostgreSQL 단일 고정 순서 강제 전략 선택·검증기 (도메인 리팩토링 제외)",
+      "formats": [
+        "text",
+        "json",
+        "ndjson"
+      ],
+      "stdin_flag": "--from-stdin",
+      "stdin_types": [
+        "path-list",
+        "audit-report"
+      ],
+      "stdout_types": [
+        "audit-report",
+        "status-report"
+      ],
+      "examples": [
+        "refactoring-mechanical preflight /path/to/repo --run-baseline --json",
+        "refactoring-mechanical scan /path/to/repo --stateless --json | refactoring-mechanical select --from-stdin --stateless --json"
       ]
     },
     {

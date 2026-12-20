@@ -1,16 +1,16 @@
 ---
 title: cli-showcase-guide
-description: 'cli-showcase 3-평면 제어 평면 시제품 아키텍처, 4대 설계 패턴, AUDIT-05 선행 연구(SyPet 등), 17종 시나리오 및 로컬 재현·검증 가이드'
+description: 'cli-showcase 3-평면 제어 평면 시제품 아키텍처, 4대 설계 패턴, AUDIT-05 선행 연구(SyPet 등), 18종 시나리오 및 로컬 재현·검증 가이드'
 authors: [coralstay, ai-antigravity]
 license: AGPL-3.0-only
 status: draft
 created_date: '2026-12-19'
-updated_date: '2026-12-19'
+updated_date: '2026-12-20'
 ---
 
 # cli-showcase 상세 아키텍처 · 선행 연구 · 재현 가이드
 
-<!-- [왜] 루트 README.md의 가독성 분량 상한을 지키면서도 3-평면 제어 평면 시제품 설계 의도, 4대 아키텍처 패턴, AUDIT-05 학술·산업계 참고 문헌(SyPet 포함), Why·How·Verify·Limit 상세, 17종 시나리오 카탈로그와 G1~G5 검증 명령을 단 한 줄의 누락 없이 보존해야 한다. -->
+<!-- [왜] 루트 README.md의 가독성 분량 상한을 지키면서도 3-평면 제어 평면 시제품 설계 의도, 4대 아키텍처 패턴, AUDIT-05 학술·산업계 참고 문헌(SyPet 포함), Why·How·Verify·Limit 상세, 18종 시나리오 카탈로그와 G1~G5 검증 명령을 단 한 줄의 누락 없이 보존해야 한다. -->
 <!-- [동작] cli-showcase의 오프라인 정적 타입 파이프 열거 시제품(pipe_dp.py)과 무빌드 정적 쇼케이스(build_site.py, tapes/, docs/)의 아키텍처·패턴·문헌 경계·로컬 재현 절차를 단일 가이드로 정리한다. -->
 <!-- [확인] ~/githubs/bin/docsync check --strict . 및 ~/githubs/bin/source-header lint --strict 실행과 python3 -B scripts/build_site.py --check --strict --json으로 링크·표·유출 무결성을 확인한다. -->
 <!-- [한계] 본 문서는 현행 오프라인 정적 시제품의 구조와 재현 절차를 기록하며, 런타임 대형 언어 모델 플래너와 토큰 절감 실측 벤치마크는 향후 실험 2 범위로 분리한다. -->
@@ -21,7 +21,7 @@ updated_date: '2026-12-19'
 
 이 프로젝트는 **단일 정본 카탈로그 + 전선 포맷 타입 시스템 + 비트마스크 동적 계획법(Bitmask Dynamic Programming)**을 확률적 대형 언어 모델(Large Language Model) 앞단에 두는 **3-평면 제어 평면(Control Plane)** 목표 아키텍처의 **오프라인 정적 타입 파이프 조합 열거 시제품 및 쇼케이스**입니다.
 
-> **명확한 구현 경계**: 현재 [`scripts/pipe_dp.py`](../scripts/pipe_dp.py)는 런타임 대형 언어 모델 호출, 병렬 단방향 비순환 그래프(Directed Acyclic Graph) 디스패처, 동적 권한 오염 추적을 포함하지 않는 **오프라인 정적 선형 파이프 열거기**(현행 모델링 명령 56종 · 96개 단계 정점 · 36개 전선 타입 · 1,581개 유효 경로, 비파이프 미모델링 21종)이며, 토큰 절감 실측은 향후 실험 2 실행형 제어 평면 승격 단계의 측정 대상입니다.
+> **명확한 구현 경계**: 현재 [`scripts/pipe_dp.py`](../scripts/pipe_dp.py)는 런타임 대형 언어 모델 호출, 병렬 단방향 비순환 그래프(Directed Acyclic Graph) 디스패처, 동적 권한 오염 추적을 포함하지 않는 **오프라인 정적 선형 파이프 열거기**(현행 모델링 명령 59종 · 102개 단계 정점 · 36개 전선 타입 · 1,689개 유효 경로, 비파이프 미모델링 21종)이며, 토큰 절감 실측은 향후 실험 2 실행형 제어 평면 승격 단계의 측정 대상입니다.
 
 1. **의도 계층 (Intent Layer — 향후 대형 언어 모델 연동 목표)**
    - 목표 상태와 필수 통과 게이트 조건만 선언하고, 셸 명령어 플래그와 파이프 연결을 즉흥 추측하지 않도록 분리합니다.
@@ -75,10 +75,10 @@ updated_date: '2026-12-19'
 ## 4. 설계 요약 (`Why · How · Verify · Limit`)
 
 1. **왜 필요한가 (`Why`)**
-   - 확률적 언어 모델이 추측으로 파일을 고치거나 반복 함수 호출로 문맥을 소모하는 문제를 줄이고, 3계층 명령줄 도구 카탈로그(현행 정본 78종: 자체 제작 19종 · 외부 고정 39종 · 운영체제 기본 20종), 9대 블랙박스 계약(`CLI-01 ~ CLI-09`), 4대 합성 아키텍처를 실제 실행 화면으로 검증·공유해야 합니다.
+   - 확률적 언어 모델이 추측으로 파일을 고치거나 반복 함수 호출로 문맥을 소모하는 문제를 줄이고, 3계층 명령줄 도구 카탈로그(현행 정본 80종: 자체 제작 21종 · 외부 고정 39종 · 운영체제 기본 20종), 9대 블랙박스 계약(`CLI-01 ~ CLI-09`), 4대 합성 아키텍처를 실제 실행 화면으로 검증·공유해야 합니다.
 2. **어떻게 동작하는가 (`How`)**
-   - [`tapes/`](../tapes/): 터미널 녹화 도구 `vhs`로 실제 명령줄 파이프 17종(자체 제작 도구 + 외부·운영체제 조합)을 결정론적 `GIF`(`1200x680`)로 녹화합니다.
-   - [`scripts/pipe_dp.py`](../scripts/pipe_dp.py): 4단계 전선 타입 단방향 비순환 그래프에서 상향식 비트마스크 동적 계획법으로 유효 파이프라인 1,581개(경량 1,182 · 무거움 399 · 자체 도구 포함 1,179)를 중복 0건으로 산출합니다.
+   - [`tapes/`](../tapes/): 터미널 녹화 도구 `vhs`로 실제 명령줄 파이프 18종(자체 제작 도구 + 외부·운영체제 조합)을 결정론적 `GIF`(`1200x680`)로 녹화합니다.
+   - [`scripts/pipe_dp.py`](../scripts/pipe_dp.py): 4단계 전선 타입 단방향 비순환 그래프에서 상향식 비트마스크 동적 계획법으로 유효 파이프라인 1,689개(경량 1,254 · 무거움 435 · 자체 도구 포함 1,287)를 중복 0건으로 산출합니다.
    - [`scripts/build_site.py`](../scripts/build_site.py) 및 [`scripts/site_data.py`](../scripts/site_data.py): `bin-cli-catalog.json` 단일 정본과 실측 명령 출력([`specs/captured-samples.json`](../specs/captured-samples.json))을 읽어 로컬 홈 경로를 `~`로 살균한 `docs/data.json`과 `docs/data.js`를 원자적으로 생성·검증합니다.
    - [`docs/`](.): 무빌드 정적 `HTML + CSS + JavaScript + 인라인 SVG 다이어그램`(GitHub Pages 직접 서빙, 엄격 `Content-Security-Policy` 화이트리스트, `innerHTML` 0건, 외부 자원 0건).
 3. **무엇으로 확인하는가 (`Verify` · `SWEBOK G1 ~ G5`)**
@@ -89,11 +89,11 @@ updated_date: '2026-12-19'
 4. **적용 경계 및 한계 (`Limit`)**
    - 백엔드 API, 로그인, 브라우저 내 원격 셸 실행기, 외부 분석 스크립트는 의도적으로 제외했습니다.
    - `GIF` 재생성은 로컬에 `vhs`와 `~/githubs/bin/` 도구들이 설치된 환경에서 수행합니다.
-   - `bin-cli-catalog.json` 정본에 신규 등록된 19번째 자체 도구(`docsync`)는 현행 `pipe_dp.py`(56개 모델링 + 21개 미모델링 = 77종) 및 `docs/data.json` 스냅샷(17종 시나리오)에 아직 편입되기 전 상태이며, 편입 전까지는 `build_site.py --check --strict`가 `CATALOG_COUNT_DRIFT`·`SCENARIOS_DRIFT`를 보고합니다.
+   - `bin-cli-catalog.json` 정본에 신규 도구가 추가될 때는 `pipe_dp.py`·`scenarios.py`·`docs/data.json` 스냅샷을 함께 동기화해야 `build_site.py --check --strict`가 통과합니다.
 
 ---
 
-## 5. 17종 실전 터미널 파이프 시나리오 목록 (`tapes/`)
+## 5. 18종 실전 터미널 파이프 시나리오 목록 (`tapes/`)
 
 | 번호 | 시나리오 ID | 계층 조합 | 녹화 스크립트 | 핵심 검증 파이프 주제 |
 | :-: | :--- | :---: | :--- | :--- |
@@ -114,6 +114,7 @@ updated_date: '2026-12-19'
 | `15` | `15-backlog-git-deadcode` | `oss+builtin` | [`15-backlog-git-deadcode.tape`](../tapes/15-backlog-git-deadcode.tape) | 백로그 태스크 조회·Git 커밋 해시 열 추출(`awk`)·데드코드 정적 탐지 |
 | `16` | `16-domain-freq-bat-view` | `self+oss+builtin` | [`16-domain-freq-bat-view.tape`](../tapes/16-domain-freq-bat-view.tape) | 명령 도메인 빈도 집계(`sort \| uniq -c`) 및 비대화형 구문 뷰어(`bat`) |
 | `17` | `17-turn-matrix-rubric` | `self+oss` | [`17-turn-matrix-rubric.tape`](../tapes/17-turn-matrix-rubric.tape) | 매 턴 명령어 실행 스냅샷(`NDJSON`) 캡처 → 실험 2 루브릭 자동 채점 파이프 |
+| `18` | `18-docsync-refactoring-gates` | `self+oss` | [`18-docsync-refactoring-gates.tape`](../tapes/18-docsync-refactoring-gates.tape) | 문서 정합성(`docsync`) · 기계적·도메인 리팩토링 검증 게이트 파이프 |
 
 ---
 
@@ -126,7 +127,7 @@ python3 -B scripts/build_site.py --capture-samples --json
 # 2. 자산·카탈로그·OWASP ASVS 정적 보안 무결성 검증
 python3 -B scripts/build_site.py --check --strict --json
 
-# 3. 17개 실행 화면 GIF 재생성 (로컬 vhs 및 ~/githubs/bin 필요)
+# 3. 18개 실행 화면 GIF 재생성 (로컬 vhs 및 ~/githubs/bin 필요)
 for tape in tapes/[01]*.tape; do vhs "$tape"; done
 
 # 4. 로컬 정적 웹 미리보기

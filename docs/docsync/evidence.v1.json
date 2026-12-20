@@ -1,6 +1,21 @@
 {
-  "entries": [],
-  "facts_sha256": "25ce2d5775686b818f19807c8320cf4f5f5dd24862e86e2af372e04ac2c92413",
+  "entries": [
+    {
+      "id": "gitleaks",
+      "parser": "gitleaks_json",
+      "raw_path": "docs/docsync/raw/gitleaks.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "source": "collected"
+    },
+    {
+      "id": "unittest_suite",
+      "parser": "junit_file",
+      "raw_path": "docs/docsync/raw/unittest.junit.xml",
+      "sha256": "5ca27534511faad15737fc163ee5112a947b6146102885cf72105637364dc755",
+      "source": "collected"
+    }
+  ],
+  "facts_sha256": "eb64942681a537f07960e9712295c9f6fe26b574fdcf9ce0d54b99f9e008c1a2",
   "repository": "coralstay/cli-showcase",
   "schema_version": 1
 }

@@ -243,4 +243,17 @@ SCENARIO_DEFINITIONS: tuple[dict[str, Any], ...] = (
         "gif_path": "assets/gifs/17-turn-matrix-rubric.gif",
         "tape_path": "tapes/17-turn-matrix-rubric.tape",
     },
+    {
+        "id": "18-docsync-refactoring-gates",
+        "order": 18,
+        "tier_combo": "self+oss",
+        "title": "문서 정합성(docsync) · 기계적·도메인 리팩토링 검증 게이트 파이프",
+        "ai_capability": "오프라인 문서 매트릭스 엄격 검증(docsync), 기계적 리팩토링 27전략 카탈로그(refactoring-mechanical), 도메인 리팩토링 코퍼스 회귀 검증(refactoring-domain)을 표준 6키 JSON 봉투와 jq 투영으로 한 번에 점검합니다.",
+        "command": "docsync check cli-showcase --strict --json | jq '{tool, command, verdict, summary}'",
+        "full_audit_command": "refactoring-mechanical catalog --json | jq '{tool, command, verdict, summary}' && refactoring-domain evolve dev-tools/refactoring-domain/corpus --strict --json | jq '{tool, command, verdict, summary: {fixtures_total: .summary.fixtures_total, passed: .summary.passed, failed: .summary.failed, regressions: .summary.regressions}}'",
+        "tools": ["docsync", "refactoring-mechanical", "refactoring-domain", "jq"],
+        "pipe_types": ["audit-report", "status-report"],
+        "gif_path": "assets/gifs/18-docsync-refactoring-gates.gif",
+        "tape_path": "tapes/18-docsync-refactoring-gates.tape",
+    },
 )

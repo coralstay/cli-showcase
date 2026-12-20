@@ -45,7 +45,7 @@ STAGE_LABELS: dict[str, str] = {
     "3": "Stage 3 · 집계·요약·표시 (Sink / Aggregate)",
 }
 
-# Catalog commands intentionally excluded from stateless pipe composition (55 modeled + 21 excluded = 76).
+# Catalog commands intentionally excluded from stateless pipe composition (59 modeled + 21 excluded = 80).
 UNMODELED_NON_PIPE_COMMANDS: tuple[dict[str, str], ...] = (
     {"cmd": "asdf", "kind": "oss", "reason": "언어 런타임 버전 환경 관리기(표준 스트림 파이프 비대상)"},
     {"cmd": "bats", "kind": "oss", "reason": "셸 테스트 파일 실행기(테스트 러너)"},
@@ -189,6 +189,12 @@ def _stage0_self_vertices() -> list[PipeVertex]:
         PipeVertex("s0:agile-hooks-ndjson", "agile-hooks-install", "self", 0, (), ("ae01-record:ndjson",), False, "light", "agile-hooks-install --doctor --format ndjson", "애자일·TDD 훅 진단 항목 NDJSON 스트리밍"),
         PipeVertex("s0:dev-toolchain-uninstall", "dev-toolchain-uninstall", "self", 0, (), ("ae01-envelope:json",), True, "write", "dev-toolchain-uninstall --dry-run --yes --json", "런타임 제거 시뮬레이션 미리보기"),
         PipeVertex("s0:build-diagrams-dry", "build-diagrams", "self", 0, (), ("dia-path:ndjson", "ae01-record:ndjson"), False, "light", "build-diagrams --dry-run --format ndjson", "다이어그램 빌드 대상 NDJSON 미리보기"),
+        PipeVertex("s0:docsync-check", "docsync", "self", 0, (), ("ae01-envelope:json",), False, "light", "docsync check cli-showcase --strict --json", "프로젝트 문서 매트릭스·README 5절 정합성 엄격 검증 JSON 보고"),
+        PipeVertex("s0:docsync-status", "docsync", "self", 0, (), ("ae01-envelope:json",), False, "light", "docsync status cli-showcase --json", "저장소 문서 매트릭스·수집기·배지 현황 JSON 조회"),
+        PipeVertex("s0:refactor-mech-catalog", "refactoring-mechanical", "self", 0, (), ("ae01-envelope:json",), False, "light", "refactoring-mechanical catalog --json", "기계적 리팩토링 13언어·8프레임워크·27전략 카탈로그 JSON 조회"),
+        PipeVertex("s0:refactor-mech-scan", "refactoring-mechanical", "self", 0, (), ("ae01-envelope:json",), False, "light", "refactoring-mechanical scan cli-showcase --stateless --json", "저장소 테스트 준비도(L0~L3) 및 기계적 리팩토링 사전 스캔 JSON 보고"),
+        PipeVertex("s0:refactor-domain-evolve", "refactoring-domain", "self", 0, (), ("ae01-envelope:json",), False, "light", "refactoring-domain evolve dev-tools/refactoring-domain/corpus --strict --json", "도메인 리팩토링 이중 진화 루프 코퍼스 회귀 검증 JSON 보고"),
+        PipeVertex("s0:refactor-domain-probe", "refactoring-domain", "self", 0, (), ("ae01-envelope:json",), False, "light", "refactoring-domain probe cli-showcase --json", "도메인 코어 비결정성 5요소 및 시간 결합도 정적 진단 JSON 보고"),
     ]
 
 
@@ -267,7 +273,7 @@ def _stage1_builtin_vertices() -> list[PipeVertex]:
 def _stage2_self_vertices() -> list[PipeVertex]:
     header_inputs = ("header-path:ndjson", "header-path:lines", "header-path:lines-sorted", "srs-path:lines", "srs-path:lines-sorted")
     return [
-        PipeVertex("s2:cli-audit", "cli-audit", "self", 2, ("self-tool-list:ae01-json", "self-tool-list:ndjson", "self-tool-list:lines", "self-tool-list:lines-sorted"), ("ae01-envelope:json",), False, "light", "cli-audit --from-stdin --jobs 4 --timeout 15 --help-contract --broken-pipe --strict --json", "자체 18종 CLI-01~CLI-09 병렬 블랙박스 계약 감사"),
+        PipeVertex("s2:cli-audit", "cli-audit", "self", 2, ("self-tool-list:ae01-json", "self-tool-list:ndjson", "self-tool-list:lines", "self-tool-list:lines-sorted"), ("ae01-envelope:json",), False, "light", "cli-audit --from-stdin --jobs 4 --timeout 15 --help-contract --broken-pipe --strict --json", "자체 21종 CLI-01~CLI-09 병렬 블랙박스 계약 감사"),
         PipeVertex("s2:cli-matrix-report", "cli-matrix", "self", 2, ("turn-snapshot:ndjson",), ("ae01-envelope:json",), False, "light", "cli-matrix report --from-stdin --json", "매 턴 스냅샷에서 Turn x Tool 실행 매트릭스 집계"),
         PipeVertex("s2:cli-matrix-rubric", "cli-matrix", "self", 2, ("turn-snapshot:ndjson",), ("ae01-envelope:json",), False, "light", "cli-matrix rubric --from-stdin --strict --json", "매 턴 스냅샷 기반 실험 1·2 루브릭 자동 채점"),
         PipeVertex("s2:agent-orchestrator-plan", "agent-orchestrator", "self", 2, ("task-list:ae01-json", "task-list:ndjson", "task-list:lines", "task-list:lines-sorted"), ("task-list:ae01-json", "ae01-envelope:json"), False, "light", "agent-orchestrator plan --from-stdin --json", "Java 25 오케스트레이터 실행 계획 산출"),
