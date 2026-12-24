@@ -13,7 +13,7 @@ updated_date: '2026-12-20'
 - **소개**: 확률적 추측에 의존하는 인공지능 개발 과정을 결정론적(Deterministic)으로 전환하기 위해 `coralstay` 워크스페이스의 3계층 명령줄 도구(정본 카탈로그 자체 제작 21종 · 외부 고정 39종 · 운영체제 기본 20종, 총 80종)를 4대 아키텍처 패턴으로 조립한 오프라인 정적 타입 파이프 열거 시제품 및 실측 `GIF`·`SVG`·`JSON` 정적 웹사이트 저장소입니다.
 - **실측 · 특징**: 현행 빌드 스냅샷 기준 모델링 명령 59종(102개 단계 정점 · 36개 전선 타입 · 1,689개 유효 파이프 경로: 경량 1,254 · 무거움 435 · 자체 도구 포함 1,287)과 18종 실측 터미널 `GIF`(`1200x680`)를 수록하며, 무빌드 정적 웹페이지는 엄격 `Content-Security-Policy` 화이트리스트 · `innerHTML` 0건 · 외부 자원 0건을 준수합니다. 단, `scripts/pipe_dp.py`는 런타임 대형 언어 모델 호출·병렬 디스패처·토큰 벤치마크가 없는 오프라인 정적 선형 파이프 열거 시제품입니다.
 - **쇼케이스 · 실행**: 라이브 GitHub Pages (`https://coralstay.github.io/cli-showcase/`) · 데이터 검증 (`python3 -B scripts/build_site.py --check --strict --json`) · 로컬 미리보기 (`python3 -m http.server 8080 --directory docs`)
-- **설계 · 시나리오 문서**: [아키텍처·패턴·선행 연구 가이드 (`docs/GUIDE.md`)](docs/GUIDE.md) · [18종 녹화 시나리오 (`tapes/`)](tapes/) · [검증 게이트·테스트 계획 (`specs/TEST_PLAN.md`)](specs/TEST_PLAN.md) · [공학 명세 정본 (`specs/`)](specs/)
+- **설계 · 시나리오 문서**: [아키텍처·패턴·선행 연구 가이드 (`docs/GUIDE.md`)](docs/GUIDE.md) · [18종 녹화 시나리오 (`tapes/`)](tapes/) · [검증 게이트·테스트 계획 (`specs/TEST_PLAN.md`)](specs/TEST_PLAN.md) · [공학 명세 정본 (`specs/`)](specs/) · [기술 스택 7종 추적 허브](docs/tech-stack/README.md)
 - **실측 · 근거**: [표준 문서일치 리포트 (`VERIFICATION.md`)](docs/docsync/VERIFICATION.md) · [요구사항 명세 (`SRS.md`)](specs/SRS.md) · [양방향 추적성 매트릭스 (`RTM.md`)](specs/RTM.md)
 
 ---
@@ -99,6 +99,7 @@ docsync check --strict .
 | **표준 문서일치 리포트** | [`docs/docsync/VERIFICATION.md`](docs/docsync/VERIFICATION.md) | `docsync v2` 단일 사실 원장(`facts.v1.json`) 기반 표준 검증 메타 리포트 |
 | **전체 공학 명세 디렉터리** | [`specs/`](specs/) | 프로젝트 헌장·요구사항·추적성·테스트 계획·실측 샘플(`captured-samples.json`) 전체 |
 | **정적 웹 · 가이드 디렉터리** | [`docs/`](docs/) | GitHub Pages 무빌드 정적 웹사이트, 실측 `GIF` 18종, `GUIDE.md`, `docsync/` 산출물 |
+| **기술 스택 추적 허브** | [`docs/tech-stack/README.md`](docs/tech-stack/README.md) | 7종 기술 스택·공식 문서·표준/오픈소스 추적 지도 |
 
 - 별도 참고 문헌 디렉터리(`references`)는 두지 않고, `AUDIT-05` 학술·산업계 선행 연구(`SyPet` 등)와 적용 공학·보안 표준 근거를 본 문서, [`docs/GUIDE.md`](docs/GUIDE.md), [`specs/`](specs/)에 직접 통합 관리합니다(`.docsync.json` `not_applicable` 명시).
 
