@@ -1,0 +1,259 @@
+{
+  "schema_version": 1,
+  "repo": "cli-showcase",
+  "license": "AGPL-3.0-only",
+  "created_date": "2026-12-24",
+  "updated_date": "2026-12-24",
+  "overview_title": "cli-showcase 기술 스택 · 공식 문서 · 표준·오픈소스 추적 허브",
+  "overview_description": "cli-showcase의 타입 파이프 경로 탐색기(비트마스크 DP), 무빌드 정적 웹 쇼케이스, Charm VHS 녹화, OWASP ASVS·CLI 표준 및 검증 전 기술 스택 추적 지도",
+  "related_docs": [
+    {
+      "label": "상세 아키텍처 · 가이드 (docs/GUIDE.md)",
+      "path": "../GUIDE.md"
+    },
+    {
+      "label": "요구사항 명세 (specs/SRS.md)",
+      "path": "../../specs/SRS.md"
+    },
+    {
+      "label": "양방향 추적성 매트릭스 (specs/RTM.md)",
+      "path": "../../specs/RTM.md"
+    },
+    {
+      "label": "테스트 계획 (specs/TEST_PLAN.md)",
+      "path": "../../specs/TEST_PLAN.md"
+    }
+  ],
+  "domains": [
+    {
+      "id": "01-control-plane-and-web",
+      "filename": "01-control-plane-and-web.md",
+      "title": "01. 타입 파이프 경로 탐색 · 무빌드 정적 웹 · VHS 녹화",
+      "summary": "Python 3.9+ 비트마스크 DP 경로 탐색기·빌더, 무빌드 HTML/CSS/Vanilla JS 쇼케이스, Charm VHS 18종 녹화, CLI 표준 명세"
+    },
+    {
+      "id": "02-verification-and-governance",
+      "filename": "02-verification-and-governance.md",
+      "title": "02. 계약·보안 테스트 · 문서 일관성",
+      "summary": "Python unittest(DP·ASVS·JS 런타임 계약), OWASP ASVS 보안 기준, docsync v2·source-header 정합성 계층"
+    }
+  ],
+  "technologies": [
+    {
+      "id": "python-pipe-dp",
+      "domain": "01-control-plane-and-web",
+      "name": "Python 3.9+ Standard Library (Bitmask DP & Site Builder)",
+      "version": "Python 3.9+ (80종 도구 · 1,689 유효 경로)",
+      "category": "타입 그래프 합성 · 정적 빌더",
+      "role": "80종 명령줄 카탈로그의 타입 호환 그래프에서 1,689개 유효 파이프 경로를 오프라인 탐색하고 쇼케이스 JSON/JS 생성",
+      "official_doc_root": "https://docs.python.org/3/library/index.html",
+      "source_kind": "open_source",
+      "oss_repo": "https://github.com/python/cpython",
+      "oss_ref": "v3.12.8",
+      "used_in": [
+        {
+          "path": "scripts/pipe_dp.py",
+          "note": "타입 파이프 경로 탐색 비트마스크 DP 엔진"
+        },
+        {
+          "path": "scripts/build_site.py",
+          "note": "docs/data.json 및 docs/data.js 결정론적 정적 빌더"
+        },
+        {
+          "path": "scripts/scenarios.py",
+          "note": "18종 CLI 제어 평면 시나리오 정의"
+        }
+      ],
+      "official_doc_topics": [
+        {
+          "topic": "Python Standard Library",
+          "url": "https://docs.python.org/3/library/index.html",
+          "principle": "외부 런타임 의존성 없이 타입 경로 탐색과 정적 자산 빌드 수행"
+        }
+      ],
+      "oss_traces": []
+    },
+    {
+      "id": "nobuild-static-web",
+      "domain": "01-control-plane-and-web",
+      "name": "No-Build Static Web (HTML5 · CSS3 · Vanilla JavaScript)",
+      "version": "GitHub Pages Static Bundle",
+      "category": "프론트엔드 · 정적 쇼케이스",
+      "role": "번들러·외부 CDN 의존 없이 GitHub Pages에서 4대 아키텍처 패턴·18종 GIF·경로 탐색기를 오프라인 렌더링",
+      "official_doc_root": "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
+      "source_kind": "standard",
+      "used_in": [
+        {
+          "path": "docs/index.html",
+          "note": "쇼케이스 메인 마크업"
+        },
+        {
+          "path": "docs/app.js",
+          "note": "파이프 경로 탐색 및 시나리오 뷰어 런타임"
+        },
+        {
+          "path": "docs/styles.css",
+          "note": "정적 쇼케이스 스타일시트"
+        }
+      ],
+      "official_doc_topics": [
+        {
+          "topic": "MDN Web Standards (HTML/CSS/JS)",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
+          "principle": "브라우저 표준 API만으로 번들러 부채와 외부 공급망 위험 제거"
+        }
+      ],
+      "oss_traces": []
+    },
+    {
+      "id": "charm-vhs",
+      "domain": "01-control-plane-and-web",
+      "name": "Charm VHS (18 Terminal GIF Scenarios)",
+      "version": "VHS v0.9.0 · 18 Tape Scripts",
+      "category": "실증 터미널 녹화",
+      "role": "18종 명령줄 제어 평면 시나리오의 실제 실행 화면을 선언형 .tape 스크립트로 녹화",
+      "official_doc_root": "https://github.com/charmbracelet/vhs",
+      "source_kind": "open_source",
+      "oss_repo": "https://github.com/charmbracelet/vhs",
+      "oss_ref": "v0.9.0",
+      "used_in": [
+        {
+          "path": "tapes",
+          "note": "18종 선언형 VHS 녹화 스크립트 디렉터리"
+        },
+        {
+          "path": "docs/GUIDE.md",
+          "note": "18종 시나리오 및 녹화 재현 가이드"
+        }
+      ],
+      "official_doc_topics": [
+        {
+          "topic": "Charm VHS Tape Reference",
+          "url": "https://github.com/charmbracelet/vhs",
+          "principle": "명령 시퀀스를 버전 관리해 실측 터미널 GIF를 재현 생성"
+        }
+      ],
+      "oss_traces": [
+        {
+          "label": "charmbracelet/vhs v0.9.0 태그",
+          "url": "https://github.com/charmbracelet/vhs/releases/tag/v0.9.0",
+          "note": "VHS 녹화 도구 기준 릴리스"
+        }
+      ]
+    },
+    {
+      "id": "cli-standards-12factor",
+      "domain": "01-control-plane-and-web",
+      "name": "CLI Engineering Standards (12-Factor CLI · clig.dev · POSIX)",
+      "version": "POSIX.1-2024 · clig.dev · SyPet Prior Art",
+      "category": "명령줄 설계 규범",
+      "role": "파이프 앤 필터 4단계 그래프·봉투 계약·실패 닫힘 설계와 요구사항 양방향 추적성(RTM) 기준 제공",
+      "official_doc_root": "https://clig.dev/",
+      "source_kind": "standard",
+      "used_in": [
+        {
+          "path": "specs/SRS.md",
+          "note": "소프트웨어 요구사항 명세"
+        },
+        {
+          "path": "specs/RTM.md",
+          "note": "요구사항 ↔ ADR ↔ 구현 심볼 ↔ 검증 오라클 추적 매트릭스"
+        }
+      ],
+      "official_doc_topics": [
+        {
+          "topic": "Command Line Interface Guidelines (clig.dev)",
+          "url": "https://clig.dev/",
+          "principle": "기계·사람 공용 출력, 명확한 종료 코드, 조합 가능한 표준 입출력 규범"
+        }
+      ],
+      "oss_traces": []
+    },
+    {
+      "id": "python-unittest-runtime",
+      "domain": "02-verification-and-governance",
+      "name": "Python unittest (DP · Runtime · Showcase Contract)",
+      "version": "Python stdlib unittest",
+      "category": "단위 · 런타임 계약 검증",
+      "role": "비트마스크 DP 경로 정합성, 정적 HTML/JS DOM 계약, 쇼케이스 데이터 일관성을 오프라인 테스트",
+      "official_doc_root": "https://docs.python.org/3/library/unittest.html",
+      "source_kind": "standard",
+      "used_in": [
+        {
+          "path": "tests/test_cli_showcase.py",
+          "note": "정적 웹 자산·보안 헤더·데이터 정합성 테스트"
+        },
+        {
+          "path": "tests/test_pipe_dp_and_runtime.py",
+          "note": "비트마스크 DP 경로 및 JS 런타임 계약 테스트"
+        }
+      ],
+      "official_doc_topics": [
+        {
+          "topic": "Python unittest",
+          "url": "https://docs.python.org/3/library/unittest.html",
+          "principle": "오프라인 환경에서 빌더·DP·정적 자산 계약을 반복 검증"
+        }
+      ],
+      "oss_traces": []
+    },
+    {
+      "id": "owasp-asvs",
+      "domain": "02-verification-and-governance",
+      "name": "OWASP ASVS (Static Web Security Baseline)",
+      "version": "OWASP ASVS 4.0.3",
+      "category": "웹 보안 기준선",
+      "role": "정적 웹 뷰어의 DOM XSS 차단, 안전한 innerHTML 배제, 외부 스크립트 미의존 기준 검증",
+      "official_doc_root": "https://owasp.org/www-project-application-security-verification-standard/",
+      "source_kind": "standard",
+      "used_in": [
+        {
+          "path": "specs/TEST_PLAN.md",
+          "note": "ASVS 기반 정적 웹 보안 테스트 계획"
+        },
+        {
+          "path": "tests/test_cli_showcase.py",
+          "note": "ASVS 정적 보안 회귀 검증 테스트"
+        }
+      ],
+      "official_doc_topics": [
+        {
+          "topic": "OWASP ASVS Verification Standard",
+          "url": "https://owasp.org/www-project-application-security-verification-standard/",
+          "principle": "클라이언트 측 인젝션 및 안전하지 않은 DOM 조작 정적 차단"
+        }
+      ],
+      "oss_traces": []
+    },
+    {
+      "id": "docsync-source-header",
+      "domain": "02-verification-and-governance",
+      "name": "docsync v2 & source-header",
+      "version": "docsync v2 · source-header",
+      "category": "문서 일관성 · 헤더 린트",
+      "role": "원시 unittest/gitleaks 산출물 재파싱 및 전 소스·문서 4절 헤더 정합성 검증",
+      "official_doc_root": "https://github.com/coralstay/docsync",
+      "source_kind": "open_source",
+      "oss_repo": "https://github.com/coralstay/docsync",
+      "oss_ref": "72af3e40225236dafcda09ea668db8650ca8585f",
+      "used_in": [
+        {
+          "path": ".docsync.json",
+          "note": "verification_lab 매니페스트 및 원시 수집기 설정"
+        },
+        {
+          "path": ".source-header.json",
+          "note": "YAML 머리말 및 4절 주석 설정"
+        }
+      ],
+      "official_doc_topics": [
+        {
+          "topic": "docsync v2 Verification Engine",
+          "url": "https://github.com/coralstay/docsync",
+          "principle": "원시 XML/JSON 사실 원장과 문서 간 불일치 차단"
+        }
+      ],
+      "oss_traces": []
+    }
+  ]
+}
